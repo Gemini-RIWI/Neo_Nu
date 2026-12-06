@@ -1,0 +1,269 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Andr?s Torres",
+      "document": "1000000001",
+      "birthDate": "1995-04-12",
+      "email": "andres@example.com",
+      "phone": "3000000001",
+      "password": "Demo1234!",
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "name": "Laura G?mez",
+      "document": "1000000002",
+      "birthDate": "1998-08-23",
+      "email": "laura@example.com",
+      "phone": "3000000002",
+      "password": "Demo1234!",
+      "status": "active"
+    },
+    {
+      "id": 3,
+      "name": "Wilmer Rojas",
+      "document": "1000000003",
+      "birthDate": "1992-02-15",
+      "email": "wilmer@example.com",
+      "phone": "3000000003",
+      "password": "Demo1234!",
+      "status": "active"
+    },
+    {
+      "id": 4,
+      "name": "Valentina P?rez",
+      "document": "1000000004",
+      "birthDate": "2010-06-10",
+      "email": "menor@example.com",
+      "phone": "3000000004",
+      "password": "Demo1234!",
+      "status": "active"
+    }
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "userId": 1,
+      "accountNumber": "10000000001",
+      "type": "savings",
+      "balance": 1250000.5,
+      "status": "active",
+      "createdAt": "2026-12-01T13:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "userId": 1,
+      "accountNumber": "10000000002",
+      "type": "checking",
+      "balance": 675000,
+      "status": "active",
+      "createdAt": "2026-12-01T13:01:00.000Z"
+    },
+    {
+      "id": 3,
+      "userId": 2,
+      "accountNumber": "10000000003",
+      "type": "savings",
+      "balance": 1300000,
+      "status": "active",
+      "createdAt": "2026-12-01T13:02:00.000Z"
+    },
+    {
+      "id": 4,
+      "userId": 2,
+      "accountNumber": "10000000004",
+      "type": "checking",
+      "balance": 300000,
+      "status": "blocked",
+      "createdAt": "2026-12-01T13:03:00.000Z"
+    },
+    {
+      "id": 5,
+      "userId": 3,
+      "accountNumber": "10000000005",
+      "type": "savings",
+      "balance": 1075000,
+      "status": "active",
+      "createdAt": "2026-12-01T13:04:00.000Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "accountId": 1,
+      "type": "deposit",
+      "amount": 1500000,
+      "description": "Dep?sito inicial",
+      "date": "2026-12-02T13:00:00.000Z",
+      "balanceAfter": 1500000,
+      "transferId": null,
+      "relatedAccountId": null
+    },
+    {
+      "id": 2,
+      "accountId": 2,
+      "type": "deposit",
+      "amount": 500000,
+      "description": "Dep?sito inicial",
+      "date": "2026-12-02T13:01:00.000Z",
+      "balanceAfter": 500000,
+      "transferId": null,
+      "relatedAccountId": null
+    },
+    {
+      "id": 3,
+      "accountId": 3,
+      "type": "deposit",
+      "amount": 1200000,
+      "description": "Dep?sito inicial",
+      "date": "2026-12-02T13:02:00.000Z",
+      "balanceAfter": 1200000,
+      "transferId": null,
+      "relatedAccountId": null
+    },
+    {
+      "id": 4,
+      "accountId": 4,
+      "type": "deposit",
+      "amount": 300000,
+      "description": "Dep?sito anterior al bloqueo",
+      "date": "2026-12-02T13:03:00.000Z",
+      "balanceAfter": 300000,
+      "transferId": null,
+      "relatedAccountId": null
+    },
+    {
+      "id": 5,
+      "accountId": 5,
+      "type": "deposit",
+      "amount": 900000,
+      "description": "Dep?sito inicial",
+      "date": "2026-12-02T13:04:00.000Z",
+      "balanceAfter": 900000,
+      "transferId": null,
+      "relatedAccountId": null
+    },
+    {
+      "id": 6,
+      "accountId": 1,
+      "type": "withdrawal",
+      "amount": 100000,
+      "description": "Retiro en efectivo",
+      "date": "2026-12-02T13:05:00.000Z",
+      "balanceAfter": 1400000,
+      "transferId": null,
+      "relatedAccountId": null
+    },
+    {
+      "id": 7,
+      "accountId": 1,
+      "type": "transfer_out",
+      "amount": 200000,
+      "description": "Transferencia enviada",
+      "date": "2026-12-02T13:06:00.000Z",
+      "balanceAfter": 1200000,
+      "transferId": "TRF-001",
+      "relatedAccountId": 2
+    },
+    {
+      "id": 8,
+      "accountId": 2,
+      "type": "transfer_in",
+      "amount": 200000,
+      "description": "Transferencia recibida",
+      "date": "2026-12-02T13:07:00.000Z",
+      "balanceAfter": 700000,
+      "transferId": "TRF-001",
+      "relatedAccountId": 1
+    },
+    {
+      "id": 9,
+      "accountId": 1,
+      "type": "transfer_out",
+      "amount": 150000,
+      "description": "Transferencia enviada",
+      "date": "2026-12-02T13:08:00.000Z",
+      "balanceAfter": 1050000,
+      "transferId": "TRF-002",
+      "relatedAccountId": 3
+    },
+    {
+      "id": 10,
+      "accountId": 3,
+      "type": "transfer_in",
+      "amount": 150000,
+      "description": "Transferencia recibida",
+      "date": "2026-12-02T13:09:00.000Z",
+      "balanceAfter": 1350000,
+      "transferId": "TRF-002",
+      "relatedAccountId": 1
+    },
+    {
+      "id": 11,
+      "accountId": 3,
+      "type": "withdrawal",
+      "amount": 50000,
+      "description": "Retiro en efectivo",
+      "date": "2026-12-02T13:10:00.000Z",
+      "balanceAfter": 1300000,
+      "transferId": null,
+      "relatedAccountId": null
+    },
+    {
+      "id": 12,
+      "accountId": 5,
+      "type": "deposit",
+      "amount": 250000,
+      "description": "Dep?sito en efectivo",
+      "date": "2026-12-02T13:11:00.000Z",
+      "balanceAfter": 1150000,
+      "transferId": null,
+      "relatedAccountId": null
+    },
+    {
+      "id": 13,
+      "accountId": 5,
+      "type": "transfer_out",
+      "amount": 75000,
+      "description": "Transferencia enviada",
+      "date": "2026-12-02T13:12:00.000Z",
+      "balanceAfter": 1075000,
+      "transferId": "TRF-003",
+      "relatedAccountId": 1
+    },
+    {
+      "id": 14,
+      "accountId": 1,
+      "type": "transfer_in",
+      "amount": 75000,
+      "description": "Transferencia recibida",
+      "date": "2026-12-02T13:13:00.000Z",
+      "balanceAfter": 1125000,
+      "transferId": "TRF-003",
+      "relatedAccountId": 5
+    },
+    {
+      "id": 15,
+      "accountId": 2,
+      "type": "withdrawal",
+      "amount": 25000,
+      "description": "Retiro en efectivo",
+      "date": "2026-12-02T13:14:00.000Z",
+      "balanceAfter": 675000,
+      "transferId": null,
+      "relatedAccountId": null
+    },
+    {
+      "id": 16,
+      "accountId": 1,
+      "type": "deposit",
+      "amount": 125000.5,
+      "description": "Dep?sito con centavos",
+      "date": "2026-12-02T13:15:00.000Z",
+      "balanceAfter": 1250000.5,
+      "transferId": null,
+      "relatedAccountId": null
+    }
+  ]
+}
