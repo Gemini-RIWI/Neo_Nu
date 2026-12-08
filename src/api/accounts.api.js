@@ -7,24 +7,44 @@ async function parseResponse(response, errorMessage) {
     throw new Error(`Error HTTP ${response.status}: ${errorMessage}`);
   }
 
-  return await response.json();
+  return response.json();
 }
 
 /**
  * Obtiene todas las cuentas asociadas a un usuario.
  * @param {string|number} userId
- * @returns {Promise<Array>}
+ * @returns {Promise<Array<Object>>}
  */
-export async function getAccountsByUser(userId) {
+export async function getAccountsByUserId(userId) {
   try {
     const response = await fetch(
       `${ACCOUNTS_ENDPOINT}?userId=${encodeURIComponent(userId)}`
     );
-    return await parseResponse(response, 'no se pudieron obtener las cuentas del usuario');
+    return await parseResponse(
+      response,
+      'no se pudieron obtener las cuentas del usuario'
+    );
   } catch (error) {
-    console.error('Error en getAccountsByUser:', error);
+    console.error('Error en getAccountsByUserId:', error);
     throw error;
   }
+}
+
+// Mantiene funcionando los archivos que importan el nombre usado en develop.
+export const getAccountsByUser = getAccountsByUserId;
+
+/**
+ * Calcula la suma del saldo de una lista de cuentas.
+ * @param {Array<Object>} accounts
+ * @returns {number}
+ */
+export function calculateTotalBalance(accounts = []) {
+  if (!Array.isArray(accounts)) return 0;
+
+  return accounts.reduce(
+    (total, account) => total + (Number(account.balance) || 0),
+    0
+  );
 }
 
 /**
@@ -59,11 +79,7 @@ export async function getAccountByNumber(accountNumber) {
       'no se pudo obtener la cuenta por número bancario'
     );
 
-    if (Array.isArray(accounts)) {
-      return accounts[0] || null;
-    }
-
-    return accounts || null;
+    return Array.isArray(accounts) ? accounts[0] || null : accounts || null;
   } catch (error) {
     console.error('Error en getAccountByNumber:', error);
     throw error;
@@ -105,27 +121,23 @@ async function updateAccountStatus(accountId, status) {
         body: JSON.stringify({ status }),
       }
     );
-    return await parseResponse(response, `no se pudo actualizar el estado de la cuenta a ${status}`);
+    return await parseResponse(
+      response,
+      `no se pudo actualizar el estado de la cuenta a ${status}`
+    );
   } catch (error) {
-    console.error(`Error al actualizar el estado de la cuenta ${accountId}:`, error);
+    console.error(
+      `Error al actualizar el estado de la cuenta ${accountId}:`,
+      error
+    );
     throw error;
   }
 }
 
-/**
- * Bloquea una cuenta.
- * @param {string|number} accountId
- * @returns {Promise<Object>}
- */
 export async function blockAccount(accountId) {
   return updateAccountStatus(accountId, 'blocked');
 }
 
-/**
- * Desbloquea una cuenta.
- * @param {string|number} accountId
- * @returns {Promise<Object>}
- */
 export async function unblockAccount(accountId) {
   return updateAccountStatus(accountId, 'active');
 }
