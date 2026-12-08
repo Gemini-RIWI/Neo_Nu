@@ -1,4 +1,5 @@
 import { API_URL } from '../config/config.js';
+import { ACCOUNT_STATUS } from '../utils/validators.js';
 
 const ACCOUNTS_ENDPOINT = `${API_URL}/accounts`;
 
@@ -11,7 +12,7 @@ async function parseResponse(response, errorMessage) {
 }
 
 /**
- * Obtiene todas las cuentas asociadas a un usuario.
+ * Obtiene las cuentas asociadas a un usuario.
  * @param {string|number} userId
  * @returns {Promise<Array<Object>>}
  */
@@ -30,11 +31,10 @@ export async function getAccountsByUserId(userId) {
   }
 }
 
-// Mantiene funcionando los archivos que importan el nombre usado en develop.
 export const getAccountsByUser = getAccountsByUserId;
 
 /**
- * Calcula la suma del saldo de una lista de cuentas.
+ * Suma los saldos de una lista de cuentas.
  * @param {Array<Object>} accounts
  * @returns {number}
  */
@@ -109,7 +109,17 @@ export async function createAccount(accountData) {
 
 export const openAccount = createAccount;
 
-async function updateAccountStatus(accountId, status) {
+/**
+ * Actualiza el estado de una cuenta después de validarlo.
+ * @param {string|number} accountId
+ * @param {"active"|"blocked"} status
+ * @returns {Promise<Object>}
+ */
+export async function updateAccountStatus(accountId, status) {
+  if (status !== ACCOUNT_STATUS.ACTIVE && status !== ACCOUNT_STATUS.BLOCKED) {
+    throw new Error(`Estado de cuenta no válido: ${status}`);
+  }
+
   try {
     const response = await fetch(
       `${ACCOUNTS_ENDPOINT}/${encodeURIComponent(accountId)}`,
@@ -121,6 +131,7 @@ async function updateAccountStatus(accountId, status) {
         body: JSON.stringify({ status }),
       }
     );
+
     return await parseResponse(
       response,
       `no se pudo actualizar el estado de la cuenta a ${status}`
@@ -134,10 +145,10 @@ async function updateAccountStatus(accountId, status) {
   }
 }
 
-export async function blockAccount(accountId) {
-  return updateAccountStatus(accountId, 'blocked');
+export function blockAccount(accountId) {
+  return updateAccountStatus(accountId, ACCOUNT_STATUS.BLOCKED);
 }
 
-export async function unblockAccount(accountId) {
-  return updateAccountStatus(accountId, 'active');
+export function unblockAccount(accountId) {
+  return updateAccountStatus(accountId, ACCOUNT_STATUS.ACTIVE);
 }
