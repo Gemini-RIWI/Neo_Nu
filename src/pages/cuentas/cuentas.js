@@ -1,5 +1,6 @@
 import { getAccountsByUser } from '../../api/accounts.api.js';
 import { getCurrentUserId } from '../../auth/session.js';
+import { maskAccountNumber } from '../../utils/formatters.js';
 
 const accountsList = document.querySelector('#accounts-list');
 const accountsStatus = document.querySelector('#accounts-status');
@@ -78,7 +79,7 @@ function createAccountCard(account) {
   const details = createElement('div', 'mx-5 border-t border-dashed border-slate-200 py-4');
   details.append(
     createElement('p', 'text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400', 'Número de cuenta'),
-    createElement('p', 'mt-2 font-mono text-sm font-bold tracking-wider text-slate-700', account.accountNumber || 'No disponible')
+    createElement('p', 'mt-2 font-mono text-sm font-bold tracking-wider text-slate-700', maskAccountNumber(account.accountNumber))
   );
 
   const bottom = createElement('div', 'flex items-end justify-between bg-slate-50/80 px-5 py-4');
