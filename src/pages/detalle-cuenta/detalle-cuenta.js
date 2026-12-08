@@ -1,3 +1,4 @@
+// Módulos de API, sesión temporal y formateo de número de cuenta.
 import { getAccountById } from '../../api/accounts.api.js';
 import { getTransactionsByAccount } from '../../api/transactions.api.js';
 import { getCurrentUserId } from '../../auth/session.js';
@@ -5,6 +6,7 @@ import { maskAccountNumber } from '../../utils/formatters.js';
 
 const ACCOUNTS_LIST_URL = '../cuentas/cuentas.html';
 
+// Referencias a los elementos del DOM de la vista.
 const pageStatus = document.querySelector('#page-status');
 const accountContent = document.querySelector('#account-content');
 const accountTitle = document.querySelector('#account-title');
@@ -22,6 +24,7 @@ const transactionsCountBadge = document.querySelector('#transactions-count-badge
 const transactionsStatus = document.querySelector('#transactions-status');
 const transactionsList = document.querySelector('#transactions-list');
 
+// Formateadores locales (COP, fecha de apertura y fecha/hora de movimientos).
 const currencyFormatter = new Intl.NumberFormat('es-CO', {
   style: 'currency',
   currency: 'COP',
@@ -47,6 +50,7 @@ const ACCOUNT_TYPE_LABELS = {
   checking: 'Cuenta corriente',
 };
 
+// Configuración visual y semántica por tipo de movimiento (ingresos vs egresos).
 const TRANSACTION_TYPE_META = {
   deposit: {
     label: 'Depósito',
@@ -90,6 +94,7 @@ const TRANSACTION_TYPE_META = {
   },
 };
 
+// Crea un nodo DOM con clases y texto seguro (sin innerHTML).
 function createElement(tagName, className, text) {
   const element = document.createElement(tagName);
   element.className = className;
@@ -101,6 +106,7 @@ function createElement(tagName, className, text) {
   return element;
 }
 
+// Obtiene y limpia el parámetro `id` desde la query string.
 function getAccountIdFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const rawId = params.get('id');
@@ -138,6 +144,7 @@ function getAccountTypeLabel(type) {
   return ACCOUNT_TYPE_LABELS[type] || type || 'Cuenta bancaria';
 }
 
+// Traduce el estado de la cuenta a etiqueta y estilos de badge.
 function getAccountStatusInfo(status) {
   if (status === 'active') {
     return {
@@ -178,11 +185,13 @@ function getTransactionMeta(type) {
   );
 }
 
+// Convierte la fecha del movimiento a timestamp seguro para ordenar.
 function getSafeTimestamp(transaction) {
   const time = new Date(transaction?.date).getTime();
   return Number.isNaN(time) ? 0 : time;
 }
 
+// Detecta respuestas 404 devueltas por accounts.api.js.
 function isNotFoundError(error) {
   return Boolean(error && typeof error.message === 'string' && error.message.includes('HTTP 404'));
 }
@@ -203,6 +212,7 @@ function createBackToAccountsLink() {
   return link;
 }
 
+// Muestra bloqueo cuando la cuenta no existe o pertenece a otro usuario.
 function showAccessDenied() {
   accountContent.classList.add('hidden');
   accountTitle.textContent = 'Acceso denegado';
@@ -233,6 +243,7 @@ function showAccessDenied() {
   pageStatus.replaceChildren(panel);
 }
 
+// Muestra error de carga general con opción de reintentar.
 function showLoadError(error, retryHandler) {
   console.error('Error al cargar el detalle de la cuenta:', error);
   accountContent.classList.add('hidden');
@@ -268,6 +279,7 @@ function showLoadError(error, retryHandler) {
   pageStatus.replaceChildren(panel);
 }
 
+// Pinta los datos generales de la cuenta validada.
 function renderAccountDetail(account) {
   const typeLabel = getAccountTypeLabel(account.type);
   const maskedNumber = maskAccountNumber(account.accountNumber);
@@ -294,6 +306,7 @@ function renderAccountDetail(account) {
   accountContent.classList.remove('hidden');
 }
 
+// Construye la tarjeta individual de un movimiento.
 function createTransactionItem(transaction) {
   const meta = getTransactionMeta(transaction.type);
   const card = createElement(
@@ -331,7 +344,10 @@ function createTransactionItem(transaction) {
   );
   left.append(icon, info);
 
-  const right = createElement('div', 'flex items-baseline justify-between border-t border-dashed border-slate-200 pt-3 sm:block sm:border-0 sm:pt-0 sm:text-right');
+  const right = createElement(
+    'div',
+    'flex items-baseline justify-between border-t border-dashed border-slate-200 pt-3 sm:block sm:border-0 sm:pt-0 sm:text-right'
+  );
   const formattedAmount = `${meta.sign}${formatCurrency(Math.abs(Number(transaction.amount) || 0))}`;
   right.append(createElement('p', `text-base font-extrabold tracking-tight ${meta.amountClass}`, formattedAmount));
 
@@ -370,6 +386,7 @@ function showEmptyTransactions() {
   transactionsList.replaceChildren(panel);
 }
 
+// Muestra error solo en la sección de movimientos sin ocultar la cuenta.
 function showTransactionsError(error, retryHandler) {
   console.error('Error al cargar los movimientos de la cuenta:', error);
   transactionsList.replaceChildren();
@@ -391,6 +408,7 @@ function showTransactionsError(error, retryHandler) {
   transactionsStatus.replaceChildren(message, retryButton);
 }
 
+// Consulta, ordena (más reciente primero) y renderiza los movimientos de la cuenta.
 async function loadAccountTransactions(accountId) {
   transactionsStatus.replaceChildren(
     createElement('p', 'text-sm font-semibold text-slate-500', 'Cargando movimientos...')
@@ -407,6 +425,7 @@ async function loadAccountTransactions(accountId) {
 
     transactionsStatus.replaceChildren();
 
+    // Orden descendente por fecha; en empate desempata por ID descendente.
     const sortedTransactions = transactions.toSorted((a, b) => {
       const dateDiff = getSafeTimestamp(b) - getSafeTimestamp(a);
       if (dateDiff !== 0) {
@@ -435,6 +454,7 @@ async function loadAccountTransactions(accountId) {
   }
 }
 
+// Flujo principal: valida `id`, verifica propiedad del usuario y carga movimientos.
 async function loadAccountDetail() {
   const accountId = getAccountIdFromUrl();
   if (!accountId) {
@@ -452,6 +472,7 @@ async function loadAccountDetail() {
     const hasValidAccount =
       account && typeof account === 'object' && account.id !== undefined && account.id !== null;
 
+    // Bloquea acceso si la cuenta no pertenece al usuario autenticado.
     if (!hasValidAccount || String(account.userId) !== String(getCurrentUserId())) {
       showAccessDenied();
       return;
