@@ -3,13 +3,237 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F5F6F8">
   <title>Dashboard | Neo Nu</title>
-  <link rel="stylesheet" href="../../styles/global.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            bdb: {
+              azul: '#0040A8',
+              azulOscuro: '#002C76',
+              naranja: '#FF5A00',
+              negro: '#111111',
+              grisFondo: '#F5F6F8',
+              amarillo: '#FFD100',
+              verde: '#00B140',
+              rosa: '#FF6B8B',
+              lila: '#9B72CF',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Estilos específicos y lógica modular de la vista -->
   <link rel="stylesheet" href="./dashboard.css">
   <script type="module" src="./dashboard.js"></script>
 </head>
-<body>
-  <!-- Pendiente: interfaz de Dashboard. -->
-  <main></main>
+<body class="min-h-screen bg-bdb-grisFondo font-sans text-bdb-negro antialiased">
+  <div class="min-h-screen lg:flex">
+    <!-- Menú lateral de navegación -->
+    <aside class="hidden w-64 shrink-0 border-r border-slate-100 bg-white px-6 py-8 lg:flex lg:flex-col">
+      <a class="flex items-center gap-3 text-xl font-extrabold tracking-tight text-bdb-azul" href="./dashboard.html" aria-label="Neo Nu, inicio">
+        <span class="grid h-10 w-10 place-items-center rounded-2xl bg-bdb-azul text-sm font-extrabold text-white">N</span>
+        Neo Nu
+      </a>
+
+      <p class="mb-3 mt-12 px-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Menú principal</p>
+      <nav class="space-y-2" aria-label="Navegación principal">
+        <a class="flex items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-bdb-azul" href="./dashboard.html" aria-current="page">
+          <span aria-hidden="true">⌂</span> Inicio
+        </a>
+        <a class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-bdb-azul" href="../cuentas/cuentas.html">
+          <span aria-hidden="true">▣</span> Mis cuentas
+        </a>
+        <a class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-bdb-azul" href="../historial/historial.html">
+          <span aria-hidden="true">↻</span> Movimientos
+        </a>
+      </nav>
+
+      <div class="mt-auto rounded-2xl bg-slate-50 p-4">
+        <p class="text-sm font-bold text-bdb-negro">¿Necesitas ayuda?</p>
+        <p class="mt-1 text-xs leading-5 text-slate-500">Estamos aquí para ayudarte con tus cuentas.</p>
+        <a class="mt-3 inline-flex text-xs font-bold text-bdb-azul hover:text-bdb-azulOscuro" href="mailto:soporte@neonu.com">Contactar soporte <span class="ml-1" aria-hidden="true">→</span></a>
+      </div>
+    </aside>
+
+    <div class="min-w-0 flex-1">
+      <!-- Cabecera superior -->
+      <header class="flex h-[72px] items-center justify-between border-b border-slate-100 bg-white px-5 sm:px-8 lg:px-10">
+        <a class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-bdb-azul lg:hidden" href="./dashboard.html">
+          <span class="grid h-9 w-9 place-items-center rounded-xl bg-bdb-azul text-sm text-white">N</span>
+          Neo Nu
+        </a>
+        <p class="hidden text-sm font-semibold text-slate-500 lg:block">
+          Portal de clientes <span class="mx-2 text-slate-300">/</span> <span class="text-bdb-negro">Inicio</span>
+        </p>
+        <div class="ml-auto flex items-center gap-3">
+          <span class="hidden text-right sm:block">
+            <span class="block text-sm font-bold">Mi espacio</span>
+            <span class="block text-xs text-slate-400">Banca personal</span>
+          </span>
+          <span class="grid h-10 w-10 place-items-center rounded-full bg-blue-50 text-sm font-extrabold text-bdb-azul" aria-label="Usuario">U</span>
+        </div>
+      </header>
+
+      <main class="mx-auto max-w-7xl px-5 pb-28 pt-8 sm:px-8 sm:pt-10 lg:px-10 lg:pb-12">
+        <!-- Encabezado principal -->
+        <section class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="mb-2 text-sm font-bold text-bdb-naranja">TU BANCA DIGITAL</p>
+            <h1 class="text-3xl font-extrabold tracking-tight text-bdb-negro sm:text-4xl">Resumen general</h1>
+            <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">Controla tu saldo consolidado, ejecuta operaciones rápidas y revisa tus movimientos recientes.</p>
+          </div>
+          <a class="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-xl bg-bdb-azul px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-900/10 transition hover:bg-bdb-azulOscuro focus:outline-none focus:ring-4 focus:ring-blue-200 sm:self-auto" href="../abrir-cuenta/abrir-cuenta.html">
+            <span class="text-lg leading-none" aria-hidden="true">+</span>
+            Abrir una cuenta
+          </a>
+        </section>
+
+        <!-- Mensaje global de sesión o error -->
+        <div id="dashboard-status" class="mb-6" role="status" aria-live="polite"></div>
+
+        <!-- Resumen de saldo total consolidado -->
+        <section class="mb-8 grid gap-5 md:grid-cols-[1.4fr_1fr]" aria-label="Saldo total consolidado">
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-bdb-azul to-bdb-azulOscuro p-6 text-white shadow-xl shadow-blue-900/10 sm:p-8">
+            <div class="absolute -right-10 -top-16 h-56 w-56 rounded-full border-[32px] border-white/5" aria-hidden="true"></div>
+            <div class="absolute -bottom-24 right-24 h-52 w-52 rounded-full bg-bdb-naranja/20 blur-2xl" aria-hidden="true"></div>
+            <div class="relative">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <p class="text-sm font-semibold text-blue-100">Saldo total consolidado</p>
+                <button
+                  id="toggle-balance-btn"
+                  type="button"
+                  aria-pressed="false"
+                  aria-label="Ocultar saldo"
+                  class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/25 focus:outline-none focus:ring-4 focus:ring-white/30"
+                >
+                  <span id="toggle-balance-icon" aria-hidden="true">◉</span>
+                  <span id="toggle-balance-label">Ocultar saldo</span>
+                </button>
+              </div>
+              <p id="total-balance" class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl" aria-live="polite">Cargando...</p>
+              <p id="accounts-summary-text" class="mt-5 text-xs font-semibold text-blue-100">Consultando tus productos</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-between gap-4 rounded-3xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
+            <div class="flex items-start gap-4">
+              <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-orange-50 text-2xl text-bdb-naranja" aria-hidden="true">▣</span>
+              <div>
+                <p class="text-sm font-bold text-bdb-negro">Estado de tus productos</p>
+                <p id="active-accounts-text" class="mt-1 text-sm leading-6 text-slate-500">Consultando tus cuentas activas...</p>
+              </div>
+            </div>
+            <div class="border-t border-dashed border-slate-200 pt-4">
+              <a class="inline-flex items-center gap-1.5 text-xs font-bold text-bdb-azul transition hover:text-bdb-azulOscuro" href="../cuentas/cuentas.html">
+                Administrar mis cuentas <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Accesos rápidos a operaciones -->
+        <section class="mb-8" aria-labelledby="quick-actions-heading">
+          <div class="mb-4">
+            <h2 id="quick-actions-heading" class="text-xl font-extrabold tracking-tight">Accesos rápidos</h2>
+            <p class="mt-1 text-sm text-slate-500">Inicia tus operaciones más frecuentes en un solo clic</p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <a class="quick-action-card group flex flex-col justify-between rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-100 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-blue-200" href="../deposito/deposito.html">
+              <span class="grid h-11 w-11 place-items-center rounded-xl bg-green-50 text-lg font-extrabold text-green-700 transition group-hover:scale-105" aria-hidden="true">↓</span>
+              <div class="mt-4">
+                <p class="text-sm font-extrabold text-bdb-negro">Depósito</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Ingresa dinero a tus cuentas</p>
+              </div>
+            </a>
+
+            <a class="quick-action-card group flex flex-col justify-between rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-100 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-blue-200" href="../retiro/retiro.html">
+              <span class="grid h-11 w-11 place-items-center rounded-xl bg-orange-50 text-lg font-extrabold text-bdb-naranja transition group-hover:scale-105" aria-hidden="true">↑</span>
+              <div class="mt-4">
+                <p class="text-sm font-extrabold text-bdb-negro">Retiro</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Retira fondos disponibles</p>
+              </div>
+            </a>
+
+            <a class="quick-action-card group flex flex-col justify-between rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-100 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-blue-200" href="../transferencia-propia/transferencia-propia.html">
+              <span class="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-lg font-extrabold text-bdb-azul transition group-hover:scale-105" aria-hidden="true">⇄</span>
+              <div class="mt-4">
+                <p class="text-sm font-extrabold text-bdb-negro">Transferencia propia</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Mueve dinero entre tus cuentas</p>
+              </div>
+            </a>
+
+            <a class="quick-action-card group flex flex-col justify-between rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-100 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-blue-200" href="../transferencia-terceros/transferencia-terceros.html">
+              <span class="grid h-11 w-11 place-items-center rounded-xl bg-purple-50 text-lg font-extrabold text-bdb-lila transition group-hover:scale-105" aria-hidden="true">↗</span>
+              <div class="mt-4">
+                <p class="text-sm font-extrabold text-bdb-negro">Transferencia a terceros</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Envía dinero a otras cuentas</p>
+              </div>
+            </a>
+
+            <a class="quick-action-card group flex flex-col justify-between rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-100 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-blue-200" href="../historial/historial.html">
+              <span class="grid h-11 w-11 place-items-center rounded-xl bg-amber-50 text-lg font-extrabold text-amber-700 transition group-hover:scale-105" aria-hidden="true">↻</span>
+              <div class="mt-4">
+                <p class="text-sm font-extrabold text-bdb-negro">Historial</p>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Consulta todos tus movimientos</p>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <!-- Resumen de cuentas del usuario -->
+        <section class="mb-8" aria-labelledby="dashboard-accounts-heading">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="dashboard-accounts-heading" class="text-xl font-extrabold tracking-tight">Tus cuentas</h2>
+              <p class="mt-1 text-sm text-slate-500">Selecciona una tarjeta para ver su detalle y movimientos</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="accounts-count-badge" class="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-500 shadow-sm" aria-live="polite"></span>
+              <a class="text-xs font-bold text-bdb-azul transition hover:text-bdb-azulOscuro" href="../cuentas/cuentas.html">
+                Ver todas <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+          <div id="accounts-status" class="mb-4" role="status" aria-live="polite"></div>
+          <div id="accounts-list" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+        </section>
+
+        <!-- Últimos 5 movimientos -->
+        <section aria-labelledby="recent-transactions-heading">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="recent-transactions-heading" class="text-xl font-extrabold tracking-tight">Últimos movimientos</h2>
+              <p class="mt-1 text-sm text-slate-500">Tus 5 operaciones más recientes en todas tus cuentas</p>
+            </div>
+            <a class="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-bdb-azul shadow-sm transition hover:bg-blue-50 hover:text-bdb-azulOscuro" href="../historial/historial.html">
+              Ver todo <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <div id="transactions-status" class="mb-4" role="status" aria-live="polite"></div>
+          <div id="recent-transactions-list" class="space-y-3"></div>
+        </section>
+      </main>
+
+      <!-- Barra de navegación móvil -->
+      <nav class="fixed inset-x-0 bottom-0 z-10 border-t border-slate-100 bg-white/95 px-5 py-2 backdrop-blur lg:hidden" aria-label="Navegación móvil">
+        <div class="mx-auto flex max-w-md items-center justify-around">
+          <a class="flex min-w-16 flex-col items-center gap-1 py-1 text-[11px] font-bold text-bdb-azul" href="./dashboard.html" aria-current="page"><span class="text-xl" aria-hidden="true">⌂</span>Inicio</a>
+          <a class="flex min-w-16 flex-col items-center gap-1 py-1 text-[11px] font-semibold text-slate-400" href="../cuentas/cuentas.html"><span class="text-xl" aria-hidden="true">▣</span>Cuentas</a>
+          <a class="flex min-w-16 flex-col items-center gap-1 py-1 text-[11px] font-semibold text-slate-400" href="../historial/historial.html"><span class="text-xl" aria-hidden="true">↻</span>Movimientos</a>
+        </div>
+      </nav>
+    </div>
+  </div>
 </body>
 </html>

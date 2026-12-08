@@ -1,1 +1,14 @@
-/* Estilos exclusivos de esta página. */
+/* Anclajes de desplazamiento para secciones del dashboard y soporte de movimiento reducido. */
+#accounts-list,
+#recent-transactions-list {
+  scroll-margin-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
