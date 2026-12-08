@@ -5,24 +5,141 @@ import { API_URL } from '../config/config.js';
 const TRANSACTIONS_ENDPOINT = `${API_URL}/transactions`;
 
 /**
+ * Normaliza y valida un identificador de cuenta (número finito o string no vacío).
+ * @param {string|number} value - Valor del ID a validar
+ * @returns {string|number|null} ID normalizado o null si no es válido
+ */
+function normalizeId(value) {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }
+  return null;
+}
+
+/**
+ * Parsea y valida una fecha de filtro ajustándola al inicio o fin del día en UTC.
+ * @param {string|Date} rawDate - Fecha de entrada
+ * @param {string} fieldName - Nombre del campo para mensajes de error
+ * @param {boolean} isEndOfDay - Si es true ajusta a 23:59:59.999 UTC; si no a 00:00:00.000 UTC
+ * @returns {Date|null} Objeto Date validado o null si no se proporcionó fecha
+ */
+function parseFilterDate(rawDate, fieldName, isEndOfDay) {
+  if (rawDate === undefined || rawDate === null) {
+    return null;
+  }
+  if (typeof rawDate === 'string' && rawDate.trim().length === 0) {
+    return null;
+  }
+
+  const parsed = new Date(rawDate);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new Error(`La fecha proporcionada en ${fieldName} no es válida`);
+  }
+
+  if (isEndOfDay) {
+    parsed.setUTCHours(23, 59, 59, 999);
+  } else {
+    parsed.setUTCHours(0, 0, 0, 0);
+  }
+  return parsed;
+}
+
+/**
+ * Resuelve y valida la fecha de una transacción, asignando la fecha actual en ISO si se omite.
+ * @param {string|Date|undefined|null} rawDate - Fecha opcional proporcionada
+ * @returns {string} Fecha válida en formato texto ISO
+ */
+function resolveTransactionDate(rawDate) {
+  if (rawDate === undefined || rawDate === null) {
+    return new Date().toISOString();
+  }
+  if (typeof rawDate === 'string' && rawDate.trim().length === 0) {
+    return new Date().toISOString();
+  }
+
+  const parsedDate = new Date(rawDate);
+  if (Number.isNaN(parsedDate.getTime())) {
+    throw new Error('El campo date debe ser una fecha válida');
+  }
+  return typeof rawDate === 'string' ? rawDate.trim() : parsedDate.toISOString();
+}
+
+/**
+ * Valida la estructura mínima requerida de una transacción antes de enviarla al servidor.
+ * @param {Object} transactionData - Datos del movimiento a crear
+ * @returns {Object} Payload listo para serializar
+ */
+function buildTransactionPayload(transactionData) {
+  if (!transactionData || typeof transactionData !== 'object' || Array.isArray(transactionData)) {
+    throw new Error('Los datos de la transacción deben ser un objeto válido');
+  }
+
+  const normalizedAccountId = normalizeId(transactionData.accountId);
+  if (normalizedAccountId === null) {
+    throw new Error('El campo accountId es obligatorio y debe ser válido');
+  }
+
+  if (typeof transactionData.type !== 'string' || transactionData.type.trim().length === 0) {
+    throw new Error('El campo type es obligatorio y debe ser un texto no vacío');
+  }
+
+  if (
+    typeof transactionData.amount !== 'number' ||
+    !Number.isFinite(transactionData.amount) ||
+    transactionData.amount <= 0
+  ) {
+    throw new Error('El campo amount es obligatorio y debe ser un número mayor que 0');
+  }
+
+  return {
+    ...transactionData,
+    accountId: normalizedAccountId,
+    type: transactionData.type.trim(),
+    date: resolveTransactionDate(transactionData.date),
+  };
+}
+
+/**
+ * Obtiene el timestamp numérico de una transacción para ordenamiento seguro.
+ * @param {Object} transaction - Objeto de transacción
+ * @returns {number} Timestamp en milisegundos o 0 si la fecha no es válida
+ */
+function getSafeTimestamp(transaction) {
+  const time = new Date(transaction?.date).getTime();
+  return Number.isNaN(time) ? 0 : time;
+}
+
+/**
  * Obtiene todos los movimientos asociados a una cuenta específica.
  * @param {string|number} accountId - ID de la cuenta a consultar
  * @returns {Promise<Array>} Lista de transacciones de esa cuenta
  */
 export async function getTransactionsByAccount(accountId) {
   try {
-    // Paso 1: Hacemos la petición GET filtrando por el ID de la cuenta (codificado para evitar errores en URL)
-    const response = await fetch(`${TRANSACTIONS_ENDPOINT}?accountId=${encodeURIComponent(accountId)}`);
+    // Paso 1: Validamos que el ID de cuenta sea válido antes de realizar la petición HTTP
+    const normalizedId = normalizeId(accountId);
+    if (normalizedId === null) {
+      throw new Error('El ID de cuenta (accountId) es obligatorio y debe ser válido');
+    }
 
-    // Paso 2: Verificamos que el servidor haya respondido con un estado exitoso (200-299)
+    // Paso 2: Hacemos la petición GET filtrando por el ID de la cuenta (codificado para evitar errores en URL)
+    const response = await fetch(
+      `${TRANSACTIONS_ENDPOINT}?accountId=${encodeURIComponent(normalizedId)}`
+    );
+
+    // Paso 3: Verificamos que el servidor haya respondido con un estado exitoso (200-299)
     if (!response.ok) {
       throw new Error(`Error HTTP ${response.status} al obtener los movimientos de la cuenta`);
     }
 
-    // Paso 3: Convertimos la respuesta a JSON y retornamos el arreglo de movimientos
+    // Paso 4: Convertimos la respuesta a JSON y retornamos el arreglo de movimientos
     return await response.json();
   } catch (error) {
-    // Paso 4: Registramos el error en consola y lo relanzamos para que la vista pueda manejarlo
+    // Paso 5: Registramos el error en consola y lo relanzamos para que la vista pueda manejarlo
     console.error('Error en getTransactionsByAccount:', error);
     throw error;
   }
@@ -40,10 +157,25 @@ export async function getTransactionsByUser(userAccounts) {
       return [];
     }
 
-    // Paso 2: Extraemos solo los IDs de cada cuenta (soporta tanto objetos cuenta como IDs directos)
-    const accountIds = userAccounts.map((acc) => (typeof acc === 'object' ? acc.id : acc));
+    // Paso 2: Extraemos, normalizamos y deduplicamos los IDs válidos para evitar consultas repetidas
+    const uniqueIdsMap = new Map();
+    for (const acc of userAccounts) {
+      const rawId = acc && typeof acc === 'object' ? acc.id : acc;
+      const normalizedId = normalizeId(rawId);
+      if (normalizedId !== null) {
+        const key = String(normalizedId);
+        if (!uniqueIdsMap.has(key)) {
+          uniqueIdsMap.set(key, normalizedId);
+        }
+      }
+    }
 
-    // Paso 3: Preparamos una petición de consulta por cada cuenta del usuario
+    const accountIds = Array.from(uniqueIdsMap.values());
+    if (accountIds.length === 0) {
+      return [];
+    }
+
+    // Paso 3: Preparamos una petición de consulta por cada cuenta única del usuario
     const requests = accountIds.map((id) => getTransactionsByAccount(id));
 
     // Paso 4: Ejecutamos todas las consultas en paralelo para mayor rapidez
@@ -64,39 +196,53 @@ export async function getTransactionsByUser(userAccounts) {
  */
 export async function getFilteredTransactions(filters = {}) {
   try {
-    // Paso 1: Construimos dinámicamente los parámetros de búsqueda (query params) para la URL
+    // Paso 1: Normalizamos el objeto de filtros para proteger contra valores null o no-objeto
+    const safeFilters = filters && typeof filters === 'object' ? filters : {};
+
+    // Paso 2: Validamos las fechas opcionales antes de consultar el servidor
+    const start = parseFilterDate(safeFilters.startDate, 'startDate', false);
+    const end = parseFilterDate(safeFilters.endDate, 'endDate', true);
+
+    // Paso 3: Construimos dinámicamente los parámetros de búsqueda (query params) para la URL
     const params = new URLSearchParams();
+    const normalizedAccountId = normalizeId(safeFilters.accountId);
+    if (normalizedAccountId !== null) {
+      params.append('accountId', String(normalizedAccountId));
+    }
+    if (typeof safeFilters.type === 'string' && safeFilters.type.trim().length > 0) {
+      params.append('type', safeFilters.type.trim());
+    }
 
-    // Paso 2: Agregamos accountId y type a la consulta HTTP solo si fueron enviados en los filtros
-    if (filters.accountId) params.append('accountId', filters.accountId);
-    if (filters.type) params.append('type', filters.type);
-
-    // Paso 3: Armamos la URL final con los parámetros o usamos la base si no hay filtros de URL
+    // Paso 4: Armamos la URL final con los parámetros o usamos la base si no hay filtros de URL
     const queryString = params.toString();
     const url = queryString ? `${TRANSACTIONS_ENDPOINT}?${queryString}` : TRANSACTIONS_ENDPOINT;
 
-    // Paso 4: Ejecutamos la petición GET con los filtros aplicados
+    // Paso 5: Ejecutamos la petición GET con los filtros aplicados
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(`Error HTTP ${response.status} al filtrar las transacciones`);
     }
 
-    // Paso 5: Obtenemos el arreglo inicial de transacciones desde la respuesta
+    // Paso 6: Obtenemos el arreglo inicial de transacciones desde la respuesta
     let transactions = await response.json();
 
-    // Paso 6: Si se indicó fecha de inicio, filtramos los movimientos ocurridos desde esa fecha en adelante
-    if (filters.startDate) {
-      const start = new Date(filters.startDate);
-      transactions = transactions.filter((tx) => new Date(tx.date) >= start);
+    // Paso 7: Aplicamos el filtro de fecha inicial (desde las 00:00:00.000 UTC)
+    if (start) {
+      transactions = transactions.filter((tx) => {
+        const txDate = new Date(tx.date);
+        return !Number.isNaN(txDate.getTime()) && txDate >= start;
+      });
     }
 
-    // Paso 7: Si se indicó fecha límite, filtramos los movimientos ocurridos hasta esa fecha
-    if (filters.endDate) {
-      const end = new Date(filters.endDate);
-      transactions = transactions.filter((tx) => new Date(tx.date) <= end);
+    // Paso 8: Aplicamos el filtro de fecha límite (hasta las 23:59:59.999 UTC)
+    if (end) {
+      transactions = transactions.filter((tx) => {
+        const txDate = new Date(tx.date);
+        return !Number.isNaN(txDate.getTime()) && txDate <= end;
+      });
     }
 
-    // Paso 8: Retornamos la lista final con todos los filtros aplicados
+    // Paso 9: Retornamos la lista final con todos los filtros aplicados
     return transactions;
   } catch (error) {
     console.error('Error en getFilteredTransactions:', error);
@@ -111,10 +257,59 @@ export async function getFilteredTransactions(filters = {}) {
  */
 export async function createTransaction(transactionData) {
   try {
-    // Paso 1: Enviamos la petición POST indicando en las cabeceras que el cuerpo va en formato JSON
+    // Paso 1: Validamos y normalizamos los datos de la transacción antes de enviar el POST
+    const payload = buildTransactionPayload(transactionData);
+
+    // Paso 2: Enviamos la petición POST indicando en las cabeceras que el cuerpo va en formato JSON
     const response = await fetch(TRANSACTIONS_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      // Paso 2: Convertimos el objeto
+      body: JSON.stringify(payload),
+    });
+
+    // Paso 3: Verificamos que JSON Server haya guardado el registro correctamente (HTTP 201)
+    if (!response.ok) {
+      throw new Error(`Error HTTP ${response.status} al registrar la transacción`);
+    }
+
+    // Paso 4: Retornamos el objeto recién creado con el ID generado por el servidor
+    return await response.json();
+  } catch (error) {
+    console.error('Error en createTransaction:', error);
+    throw error;
+  }
+}
+
+/**
+ * Obtiene los últimos N movimientos de un usuario ordenados del más reciente al más antiguo.
+ * @param {Array<Object|string|number>} userAccounts - Arreglo de cuentas del usuario o sus IDs
+ * @param {number} limit - Cantidad máxima de movimientos a retornar (por defecto 5)
+ * @returns {Promise<Array>} Lista recortada de transacciones recientes
+ */
+export async function getRecentTransactions(userAccounts, limit = 5) {
+  try {
+    // Paso 1: Validamos que el límite sea un número finito
+    if (typeof limit !== 'number' || !Number.isFinite(limit)) {
+      throw new Error('El parámetro limit debe ser un número válido');
+    }
+
+    // Paso 2: Si el límite es menor o igual a 0, retornamos [] sin consultar el servidor
+    const safeLimit = Math.floor(limit);
+    if (safeLimit <= 0) {
+      return [];
+    }
+
+    // Paso 3: Obtenemos todos los movimientos consolidados de las cuentas del usuario
+    const allTransactions = await getTransactionsByUser(userAccounts);
+
+    // Paso 4: Ordenamos una copia cronológicamente de más reciente a más antiguo y recortamos al límite
+    return [...allTransactions]
+      .sort((a, b) => getSafeTimestamp(b) - getSafeTimestamp(a))
+      .slice(0, safeLimit);
+  } catch (error) {
+    console.error('Error en getRecentTransactions:', error);
+    throw error;
+  }
+}
