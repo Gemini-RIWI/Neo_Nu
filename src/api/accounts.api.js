@@ -5,9 +5,12 @@ const ACCOUNTS_ENDPOINT = `${API_URL}/accounts`;
 
 async function parseResponse(response, errorMessage) {
   if (!response.ok) {
-    throw new Error(`Error HTTP ${response.status}: ${errorMessage}`);
+    const error = new Error(`Error HTTP ${response.status}: ${errorMessage}`);
+    error.status = response.status;
+    throw error;
   }
 
+  if (response.status === 204) return null;
   return response.json();
 }
 
@@ -79,7 +82,10 @@ export async function getAccountByNumber(accountNumber) {
       'no se pudo obtener la cuenta por número bancario'
     );
 
-    return Array.isArray(accounts) ? accounts[0] || null : accounts || null;
+    if (!Array.isArray(accounts)) {
+      throw new Error('La respuesta de cuentas no es una lista válida');
+    }
+    return accounts[0] || null;
   } catch (error) {
     console.error('Error en getAccountByNumber:', error);
     throw error;
@@ -151,4 +157,37 @@ export function blockAccount(accountId) {
 
 export function unblockAccount(accountId) {
   return updateAccountStatus(accountId, ACCOUNT_STATUS.ACTIVE);
+}
+
+// PATCH reemplaza el saldo por este valor; no suma ni resta un monto.
+export async function updateAccountBalance(accountId, nuevoSaldo) {
+  if (accountId == null || String(accountId).trim() === '') {
+    throw new Error('El identificador de la cuenta es obligatorio');
+  }
+  if (typeof nuevoSaldo !== 'number' || !Number.isFinite(nuevoSaldo) || nuevoSaldo < 0) {
+    throw new Error('El saldo debe ser un número mayor o igual a cero');
+  }
+
+  const respuesta = await fetch(`${ACCOUNTS_ENDPOINT}/${encodeURIComponent(accountId)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ balance: nuevoSaldo }),
+  });
+  return parseResponse(respuesta, 'no se pudo actualizar el saldo');
+}
+
+// Comprobamos el número contra todas las cuentas, no solo las del usuario.
+export async function generateUniqueAccountNumber() {
+  for (let intento = 0; intento < 5; intento++) {
+    const numeros = new Uint32Array(3);
+    crypto.getRandomValues(numeros);
+    let numeroCuenta = '';
+    for (const numero of numeros) {
+      numeroCuenta += String(numero % 10000).padStart(4, '0');
+    }
+
+    const cuentaExistente = await getAccountByNumber(numeroCuenta);
+    if (!cuentaExistente) return numeroCuenta;
+  }
+  throw new Error('No se pudo generar un número disponible. Inténtalo nuevamente.');
 }

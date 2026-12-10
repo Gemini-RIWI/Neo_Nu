@@ -426,7 +426,7 @@ async function loadAccountTransactions(accountId) {
     transactionsStatus.replaceChildren();
 
     // Orden descendente por fecha; en empate desempata por ID descendente.
-    const sortedTransactions = transactions.toSorted((a, b) => {
+    const sortedTransactions = [...transactions].sort((a, b) => {
       const dateDiff = getSafeTimestamp(b) - getSafeTimestamp(a);
       if (dateDiff !== 0) {
         return dateDiff;

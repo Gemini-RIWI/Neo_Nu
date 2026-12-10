@@ -17,8 +17,18 @@
 
     <section aria-label="Saldo total">
       <h2>Saldo total</h2>
-      <p id="total-balance">$0</p>
-      <p id="accounts-count">0 cuentas asociadas</p>
+      <p id="total-balance">Cargando...</p>
+      <p id="accounts-count">Consultando tus cuentas...</p>
+    </section>
+    <nav aria-label="Acciones de cuentas">
+      <a href="../cuentas/cuentas.html">Mis cuentas</a>
+      <a href="../abrir-cuenta/abrir-cuenta.html">Abrir cuenta</a>
+    </nav>
+    <section aria-labelledby="titulo-movimientos">
+      <h2 id="titulo-movimientos">Últimos cinco movimientos</h2>
+      <p id="estado-movimientos" role="status" aria-live="polite">Cargando movimientos...</p>
+      <ul id="ultimos-movimientos"></ul>
+      <button id="reintentar" type="button" hidden>Reintentar carga</button>
     </section>
   </main>
 </body>

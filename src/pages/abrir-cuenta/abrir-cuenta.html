@@ -9,7 +9,21 @@
   <script type="module" src="./abrir-cuenta.js"></script>
 </head>
 <body>
-  <!-- Pendiente: interfaz de Apertura de cuenta. -->
-  <main></main>
+  <main>
+    <a href="../cuentas/cuentas.html">← Mis cuentas</a>
+    <h1>Abrir una cuenta</h1>
+    <p>Tu nueva cuenta estará activa y tendrá un saldo inicial de $0 COP.</p>
+    <form id="formulario-apertura">
+      <label for="tipo-cuenta">Tipo de cuenta</label>
+      <select id="tipo-cuenta" name="type" required>
+        <option value="">Selecciona una opción</option>
+        <option value="savings">Cuenta de ahorros</option>
+        <option value="checking">Cuenta corriente</option>
+      </select>
+      <button id="boton-abrir" type="submit">Abrir cuenta</button>
+    </form>
+    <p id="estado-apertura" role="status" aria-live="polite"></p>
+    <a id="ver-cuenta" href="../cuentas/cuentas.html" hidden>Ver mi nueva cuenta</a>
+  </main>
 </body>
 </html>

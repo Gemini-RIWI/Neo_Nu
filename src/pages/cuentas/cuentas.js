@@ -11,7 +11,10 @@ import { ACCOUNT_STATUS, isAccountBlocked } from "../../utils/validators.js";
 export function notifyBlockedOperation(
   customMessage = "La cuenta está bloqueada y no admite operaciones."
 ) {
-  if (typeof window.Swal !== "function") return;
+  if (!window.Swal || typeof window.Swal.fire !== 'function') {
+    window.alert(customMessage);
+    return;
+  }
 
   window.Swal.fire({
     icon: "warning",
@@ -27,34 +30,45 @@ export function notifyBlockedOperation(
  * @returns {Promise<Object | null>}
  */
 export async function toggleAccountStatusWithAlert(accountId) {
-  if (typeof window.Swal !== "function") return null;
-
   const currentAccount = await getAccountById(accountId);
+  if (String(currentAccount.userId) !== String(getCurrentUserId())) {
+    throw new Error('La cuenta no pertenece al usuario actual');
+  }
+  if (currentAccount.status !== 'active' && currentAccount.status !== 'blocked') {
+    throw new Error('El estado de la cuenta no permite este cambio');
+  }
   const currentlyBlocked = isAccountBlocked(currentAccount);
   const nextStatus = currentlyBlocked
     ? ACCOUNT_STATUS.ACTIVE
     : ACCOUNT_STATUS.BLOCKED;
 
   const actionLabel = currentlyBlocked ? "desbloquear" : "bloquear";
-  const confirmation = await window.Swal.fire({
-    icon: "question",
-    title: `¿${actionLabel[0].toUpperCase()}${actionLabel.slice(1)} cuenta?`,
-    text: `Cuenta #${currentAccount.accountNumber ?? accountId} pasará a estado "${nextStatus}".`,
-    showCancelButton: true,
-    confirmButtonText: `Sí, ${actionLabel}`,
-    cancelButtonText: "Cancelar",
-  });
+  let confirmation;
+  if (window.Swal && typeof window.Swal.fire === 'function') {
+    confirmation = await window.Swal.fire({
+      icon: "question",
+      title: `¿${actionLabel[0].toUpperCase()}${actionLabel.slice(1)} cuenta?`,
+      text: `Cuenta #${currentAccount.accountNumber ?? accountId} pasará a estado "${nextStatus}".`,
+      showCancelButton: true,
+      confirmButtonText: `Sí, ${actionLabel}`,
+      cancelButtonText: "Cancelar",
+    });
+  } else {
+    confirmation = { isConfirmed: window.confirm(`¿Deseas ${actionLabel} esta cuenta?`) };
+  }
 
   if (!confirmation.isConfirmed) return null;
 
   const updatedAccount = await updateAccountStatus(accountId, nextStatus);
 
-  await window.Swal.fire({
-    icon: "success",
-    title: "Estado actualizado",
-    text: `La cuenta ahora está en estado "${updatedAccount.status}".`,
-    confirmButtonText: "Aceptar",
-  });
+  if (window.Swal && typeof window.Swal.fire === 'function') {
+    await window.Swal.fire({
+      icon: "success",
+      title: "Estado actualizado",
+      text: `La cuenta ahora está en estado "${updatedAccount.status}".`,
+      confirmButtonText: "Aceptar",
+    });
+  }
 
   return updatedAccount;
 }
@@ -149,6 +163,34 @@ function createAccountCard(account) {
   );
 
   card.append(top, details, bottom);
+  const acciones = document.createElement('div');
+  acciones.className = 'flex items-center justify-between gap-3 p-5';
+  const enlace = document.createElement('a');
+  enlace.textContent = 'Ver detalle';
+  enlace.className = 'text-sm font-bold text-bdb-azul underline';
+  enlace.href = `../detalle-cuenta/detalle-cuenta.html?id=${encodeURIComponent(account.id)}`;
+  acciones.append(enlace);
+
+  if (account.status === 'active' || account.status === 'blocked') {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'rounded-lg border px-3 py-2 text-sm text-bdb-azul';
+    boton.textContent = isActive ? 'Bloquear cuenta' : 'Desbloquear cuenta';
+    boton.addEventListener('click', async () => {
+      if (boton.disabled) return;
+      boton.disabled = true;
+      try {
+        const cuentaActualizada = await toggleAccountStatusWithAlert(account.id);
+        if (cuentaActualizada) await loadAccounts();
+      } catch (error) {
+        window.alert(error.message);
+      } finally {
+        boton.disabled = false;
+      }
+    });
+    acciones.append(boton);
+  }
+  card.append(acciones);
   return card;
 }
 

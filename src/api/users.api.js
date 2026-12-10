@@ -4,9 +4,12 @@ const USERS_ENDPOINT = `${API_URL}/users`;
 
 async function handleResponse(response) {
   if (!response.ok) {
-    throw new Error(`Error en la solicitud: ${response.status}`);
+    const error = new Error(`Error HTTP ${response.status}: no se pudo completar la solicitud de usuario`);
+    error.status = response.status;
+    throw error;
   }
 
+  if (response.status === 204) return null;
   return response.json();
 }
 
@@ -58,4 +61,20 @@ export async function updateUser(id, userData) {
   );
 
   return handleResponse(response);
+}
+
+export async function updatePassword(userId, nuevaContrasena) {
+  if (userId == null || String(userId).trim() === '') {
+    throw new Error('El identificador del usuario es obligatorio');
+  }
+  if (typeof nuevaContrasena !== 'string' || nuevaContrasena.trim() === '') {
+    throw new Error('La nueva contraseña no puede estar vacía');
+  }
+
+  const respuesta = await fetch(`${USERS_ENDPOINT}/${encodeURIComponent(userId)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: nuevaContrasena }),
+  });
+  return handleResponse(respuesta);
 }

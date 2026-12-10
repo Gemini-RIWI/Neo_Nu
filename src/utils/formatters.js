@@ -4,7 +4,8 @@
  * @returns {string}
  */
 export function formatCurrency(amount) {
-  const numericAmount = Number(amount) || 0;
+  const valor = Number(amount);
+  const numericAmount = Number.isFinite(valor) ? valor : 0;
 
   return new Intl.NumberFormat('es-CO', {
     style: 'currency',

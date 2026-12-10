@@ -137,7 +137,11 @@ export async function getTransactionsByAccount(accountId) {
     }
 
     // Paso 4: Convertimos la respuesta a JSON y retornamos el arreglo de movimientos
-    return await response.json();
+    const transactions = await response.json();
+    if (!Array.isArray(transactions)) {
+      throw new Error('La respuesta de movimientos no es una lista válida');
+    }
+    return transactions;
   } catch (error) {
     // Paso 5: Registramos el error en consola y lo relanzamos para que la vista pueda manejarlo
     console.error('Error en getTransactionsByAccount:', error);

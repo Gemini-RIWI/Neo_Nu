@@ -27,5 +27,8 @@ export function validateAccountActiveForOperation(account) {
       message: "La cuenta está bloqueada y no admite operaciones.",
     };
   }
+  if (account.status !== ACCOUNT_STATUS.ACTIVE) {
+    return { valid: false, message: 'La cuenta no está activa para operar.' };
+  }
   return { valid: true };
 }

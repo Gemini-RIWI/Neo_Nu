@@ -1,1 +1,11 @@
 /* Estilos exclusivos de esta página. */
+body { margin: 0; padding: 24px; background: #f5f6f8; font-family: system-ui, sans-serif; color: #111; }
+main { max-width: 560px; margin: 40px auto; padding: 28px; background: white; border-radius: 16px; }
+a { color: #0040a8; }
+form { display: grid; gap: 16px; margin-top: 24px; }
+select, button { padding: 12px; min-height: 44px; border-radius: 8px; font: inherit; }
+select { width: 100%; border: 1px solid #64748b; background: white; }
+button { background: #0040a8; color: white; border: 0; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+p { line-height: 1.6; }
+:focus-visible { outline: 3px solid #ff5a00; outline-offset: 3px; }
