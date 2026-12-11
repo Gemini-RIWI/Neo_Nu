@@ -3,33 +3,119 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F5F6F8">
   <title>Dashboard | Neo Nu</title>
-  <link rel="stylesheet" href="../../styles/global.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../styles/output.css">
   <link rel="stylesheet" href="./dashboard.css">
   <script type="module" src="./dashboard.js"></script>
 </head>
-<body>
-  <main>
-    <section aria-label="Resumen de usuario">
-      <h1 id="user-greeting">Cargando saludo...</h1>
-      <p id="user-subtitle">Consultando tu información...</p>
-    </section>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <a class="brand-link" href="./dashboard.html" aria-label="Neo Nu, inicio">
+        <span class="brand-mark">N</span>
+        Neo Nu
+      </a>
 
-    <section aria-label="Saldo total">
-      <h2>Saldo total</h2>
-      <p id="total-balance">Cargando...</p>
-      <p id="accounts-count">Consultando tus cuentas...</p>
-    </section>
-    <nav aria-label="Acciones de cuentas">
-      <a href="../cuentas/cuentas.html">Mis cuentas</a>
-      <a href="../abrir-cuenta/abrir-cuenta.html">Abrir cuenta</a>
-    </nav>
-    <section aria-labelledby="titulo-movimientos">
-      <h2 id="titulo-movimientos">Últimos cinco movimientos</h2>
-      <p id="estado-movimientos" role="status" aria-live="polite">Cargando movimientos...</p>
-      <ul id="ultimos-movimientos"></ul>
-      <button id="reintentar" type="button" hidden>Reintentar carga</button>
-    </section>
-  </main>
+      <p class="sidebar-label">Menú principal</p>
+      <nav class="sidebar-nav" aria-label="Navegación principal">
+        <a class="sidebar-link-active" href="./dashboard.html" aria-current="page">
+          <span aria-hidden="true">⌂</span> Inicio
+        </a>
+        <a class="sidebar-link" href="../cuentas/cuentas.html">
+          <span aria-hidden="true">▣</span> Mis cuentas
+        </a>
+        <a class="sidebar-link" href="../historial/historial.html">
+          <span aria-hidden="true">↻</span> Movimientos
+        </a>
+      </nav>
+
+      <div class="sidebar-help">
+        <p class="sidebar-help-title">¿Necesitas ayuda?</p>
+        <p class="sidebar-help-text">Estamos aquí para ayudarte con tus cuentas.</p>
+        <a class="sidebar-help-link" href="mailto:soporte@neonu.com">Contactar soporte <span class="ml-1" aria-hidden="true">→</span></a>
+      </div>
+    </aside>
+
+    <div class="app-content">
+      <header class="app-header">
+        <a class="brand-link-mobile" href="./dashboard.html">
+          <span class="brand-mark-mobile">N</span>
+          Neo Nu
+        </a>
+        <p class="app-breadcrumb">Portal de clientes <span class="app-breadcrumb-sep">/</span> Inicio</p>
+        <div class="user-chip">
+          <span class="hidden text-right sm:block">
+            <span class="block text-sm font-bold">Mi espacio</span>
+            <span class="block text-xs text-slate-400">Banca personal</span>
+          </span>
+          <span class="user-avatar" aria-label="Usuario">U</span>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <section class="page-header" aria-label="Resumen de usuario">
+          <div>
+            <p class="page-eyebrow">TU BANCA DIGITAL</p>
+            <h1 id="user-greeting" class="page-title">Cargando saludo...</h1>
+            <p id="user-subtitle" class="page-subtitle">Consultando tu información...</p>
+          </div>
+          <a class="btn-primary self-start sm:self-auto" href="../abrir-cuenta/abrir-cuenta.html">
+            <span class="text-lg leading-none" aria-hidden="true">+</span>
+            Abrir cuenta
+          </a>
+        </section>
+
+        <section class="summary-grid" aria-label="Saldo total">
+          <div class="hero-card">
+            <div class="hero-card-ring" aria-hidden="true"></div>
+            <div class="hero-card-glow" aria-hidden="true"></div>
+            <div class="relative">
+              <p class="text-sm font-semibold text-blue-100">Saldo total</p>
+              <p id="total-balance" class="hero-balance" aria-live="polite">Cargando...</p>
+              <p id="accounts-count" class="mt-5 text-xs font-semibold text-blue-100">Consultando tus cuentas...</p>
+            </div>
+          </div>
+
+          <div class="surface-card flex flex-col justify-between gap-5">
+            <div class="flex items-center gap-4">
+              <span class="icon-box-lg bg-orange-50 text-bdb-naranja" aria-hidden="true">↗</span>
+              <div>
+                <p class="text-sm font-bold text-bdb-negro">Accesos rápidos</p>
+                <p class="mt-1 text-sm leading-6 text-slate-500">Consulta tus productos o abre una nueva cuenta al instante.</p>
+              </div>
+            </div>
+            <nav class="flex flex-wrap gap-3" aria-label="Acciones de cuentas">
+              <a class="btn-secondary-compact" href="../cuentas/cuentas.html">Mis cuentas</a>
+              <a class="btn-primary-compact" href="../abrir-cuenta/abrir-cuenta.html">Abrir cuenta</a>
+            </nav>
+          </div>
+        </section>
+
+        <section aria-labelledby="titulo-movimientos">
+          <div class="section-header">
+            <div>
+              <h2 id="titulo-movimientos" class="section-title">Últimos cinco movimientos</h2>
+              <p id="estado-movimientos" class="section-subtitle" role="status" aria-live="polite">Cargando movimientos...</p>
+            </div>
+            <a class="count-badge transition hover:text-bdb-azul" href="../historial/historial.html">Ver historial →</a>
+          </div>
+          <ul id="ultimos-movimientos" class="scroll-anchor space-y-3"></ul>
+          <button id="reintentar" type="button" class="btn-retry mt-4" hidden>Reintentar carga</button>
+        </section>
+      </main>
+
+      <nav class="mobile-nav" aria-label="Navegación móvil">
+        <div class="mobile-nav-list">
+          <a class="mobile-nav-link-active" href="./dashboard.html" aria-current="page"><span class="text-xl" aria-hidden="true">⌂</span>Inicio</a>
+          <a class="mobile-nav-link" href="../cuentas/cuentas.html"><span class="text-xl" aria-hidden="true">▣</span>Cuentas</a>
+          <a class="mobile-nav-link" href="../historial/historial.html"><span class="text-xl" aria-hidden="true">↻</span>Movimientos</a>
+        </div>
+      </nav>
+    </div>
+  </div>
 </body>
 </html>

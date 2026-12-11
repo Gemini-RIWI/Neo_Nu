@@ -1,0 +1,363 @@
+/* ==========================================================================
+   Neo Nu — Estilos globales y tokens de diseño (Tailwind CSS v4 CLI)
+   Fuente:  styles/global.css
+   Salida:  styles/output.css (generado con `npm run css:build`)
+   ========================================================================== */
+
+@import "tailwindcss";
+@source "../src";
+
+/* --------------------------------------------------------------------------
+   1. Tokens de diseño (@theme)
+   Extraídos de las configuraciones y hojas de estilo de /src/pages.
+   -------------------------------------------------------------------------- */
+@theme static {
+  /* Tipografía */
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-system: system-ui, sans-serif;
+
+  /* Paleta de marca Neo Nu (bdb) */
+  --color-bdb-azul: #0040A8;
+  --color-bdb-azulOscuro: #002C76;
+  --color-bdb-naranja: #FF5A00;
+  --color-bdb-negro: #111111;
+  --color-bdb-grisFondo: #F5F6F8;
+  --color-bdb-amarillo: #FFD100;
+  --color-bdb-verde: #00B140;
+  --color-bdb-rosa: #FF6B8B;
+  --color-bdb-lila: #9B72CF;
+
+  /* Alias kebab-case para futuras vistas */
+  --color-bdb-azul-oscuro: #002C76;
+  --color-bdb-gris-fondo: #F5F6F8;
+}
+
+/* --------------------------------------------------------------------------
+   2. Estilos base globales (@layer base)
+   -------------------------------------------------------------------------- */
+@layer base {
+  /* Compatibilidad con color de borde por defecto de Tailwind v3 */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  /* Mantiene cursor pointer en botones habilitados (paridad con v3) */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Soporte global para preferencia de movimiento reducido */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Clases globales reutilizables (@layer components)
+   -------------------------------------------------------------------------- */
+@layer components {
+  /* --- Shell de aplicación y navegación --- */
+  .app-body {
+    @apply min-h-screen bg-bdb-grisFondo font-sans text-bdb-negro antialiased;
+  }
+
+  .app-shell {
+    @apply min-h-screen lg:flex;
+  }
+
+  .app-content {
+    @apply min-w-0 flex-1;
+  }
+
+  .app-sidebar {
+    @apply hidden w-64 shrink-0 border-r border-slate-100 bg-white px-6 py-8 lg:flex lg:flex-col;
+  }
+
+  .brand-link {
+    @apply flex items-center gap-3 text-xl font-extrabold tracking-tight text-bdb-azul;
+  }
+
+  .brand-mark {
+    @apply grid h-10 w-10 place-items-center rounded-2xl bg-bdb-azul text-sm font-extrabold text-white;
+  }
+
+  .brand-link-mobile {
+    @apply flex items-center gap-2 text-lg font-extrabold tracking-tight text-bdb-azul lg:hidden;
+  }
+
+  .brand-mark-mobile {
+    @apply grid h-9 w-9 place-items-center rounded-xl bg-bdb-azul text-sm text-white;
+  }
+
+  .sidebar-label {
+    @apply mb-3 mt-12 px-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-400;
+  }
+
+  .sidebar-nav {
+    @apply space-y-2;
+  }
+
+  .sidebar-link {
+    @apply flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-bdb-azul;
+  }
+
+  .sidebar-link-active {
+    @apply flex items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-bdb-azul;
+  }
+
+  .sidebar-help {
+    @apply mt-auto rounded-2xl bg-slate-50 p-4;
+  }
+
+  .sidebar-help-title {
+    @apply text-sm font-bold text-bdb-negro;
+  }
+
+  .sidebar-help-text {
+    @apply mt-1 text-xs leading-5 text-slate-500;
+  }
+
+  .sidebar-help-link {
+    @apply mt-3 inline-flex text-xs font-bold text-bdb-azul hover:text-bdb-azulOscuro;
+  }
+
+  .app-header {
+    @apply flex h-[72px] items-center justify-between border-b border-slate-100 bg-white px-5 sm:px-8 lg:px-10;
+  }
+
+  .app-breadcrumb {
+    @apply hidden text-sm font-semibold text-slate-500 lg:block;
+  }
+
+  .app-breadcrumb-sep {
+    @apply mx-2 text-slate-300;
+  }
+
+  .user-chip {
+    @apply ml-auto flex items-center gap-3;
+  }
+
+  .user-avatar {
+    @apply grid h-10 w-10 place-items-center rounded-full bg-blue-50 text-sm font-extrabold text-bdb-azul;
+  }
+
+  .app-main {
+    @apply mx-auto max-w-7xl px-5 pb-28 pt-8 sm:px-8 sm:pt-10 lg:px-10 lg:pb-12;
+  }
+
+  .mobile-nav {
+    @apply fixed inset-x-0 bottom-0 z-50 w-full border-t border-white/15 bg-bdb-azul px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,44,118,0.2)] lg:hidden;
+  }
+
+  .mobile-nav-list {
+    @apply mx-auto flex max-w-md items-center justify-around gap-2;
+  }
+
+  .mobile-nav-link {
+    @apply flex min-w-18 flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-blue-200 transition hover:bg-white/10 hover:text-white;
+  }
+
+  .mobile-nav-link-active {
+    @apply flex min-w-18 flex-col items-center gap-1 rounded-xl bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white;
+  }
+
+  /* --- Encabezados de página y secciones --- */
+  .page-header {
+    @apply mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between;
+  }
+
+  .page-eyebrow {
+    @apply mb-2 text-sm font-bold text-bdb-naranja;
+  }
+
+  .page-title {
+    @apply text-3xl font-extrabold tracking-tight text-bdb-negro sm:text-4xl;
+  }
+
+  .page-subtitle {
+    @apply mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base;
+  }
+
+  .section-header {
+    @apply mb-4 flex items-center justify-between gap-4;
+  }
+
+  .section-title {
+    @apply text-xl font-extrabold tracking-tight;
+  }
+
+  .section-subtitle {
+    @apply mt-1 text-sm text-slate-500;
+  }
+
+  .count-badge {
+    @apply rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-500 shadow-xs;
+  }
+
+  .scroll-anchor {
+    scroll-margin-top: 1.5rem;
+  }
+
+  /* --- Tarjetas, Hero y superficies --- */
+  .summary-grid {
+    @apply mb-8 grid gap-5 md:grid-cols-[1.4fr_1fr];
+  }
+
+  .hero-card {
+    @apply relative overflow-hidden rounded-3xl bg-gradient-to-br from-bdb-azul to-bdb-azulOscuro p-6 text-white shadow-xl shadow-blue-900/10 sm:p-8;
+  }
+
+  .hero-card-ring {
+    @apply absolute -right-10 -top-16 h-56 w-56 rounded-full border-[32px] border-white/5;
+  }
+
+  .hero-card-glow {
+    @apply absolute -bottom-24 right-24 h-52 w-52 rounded-full bg-bdb-naranja/20 blur-2xl;
+  }
+
+  .hero-balance {
+    @apply mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl;
+  }
+
+  .hero-status-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur-xs;
+  }
+
+  .surface-card {
+    @apply rounded-3xl border border-slate-100 bg-white p-6 shadow-xs sm:p-8;
+  }
+
+  .item-card {
+    @apply rounded-2xl border border-slate-100 bg-white shadow-xs transition duration-200;
+  }
+
+  /* --- Botones y acciones --- */
+  .btn-primary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-bdb-azul px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-900/10 transition hover:bg-bdb-azulOscuro focus:outline-none focus:ring-4 focus:ring-blue-200;
+  }
+
+  .btn-primary-compact {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-bdb-azul px-5 py-2.5 text-sm font-bold text-white transition hover:bg-bdb-azulOscuro focus:outline-none focus:ring-4 focus:ring-blue-200;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-bdb-azul shadow-xs transition hover:border-blue-200 hover:bg-blue-50 focus:outline-none focus:ring-4 focus:ring-blue-200;
+  }
+
+  .btn-secondary-compact {
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-bdb-azul transition hover:border-blue-200 hover:bg-blue-50;
+  }
+
+  .btn-outline-sm {
+    @apply rounded-lg border border-gray-200 px-3 py-2 text-sm text-bdb-azul;
+  }
+
+  .btn-retry {
+    @apply rounded-lg bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition hover:bg-red-100;
+  }
+
+  .btn-retry-lg {
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-red-50 px-5 py-2.5 text-sm font-bold text-red-700 transition hover:bg-red-100;
+  }
+
+  /* --- Badges, iconos y estados --- */
+  .status-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold;
+  }
+
+  .status-badge-sm {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold;
+  }
+
+  .status-badge-active {
+    @apply bg-green-50 text-green-700;
+  }
+
+  .status-badge-muted {
+    @apply bg-slate-100 text-slate-500;
+  }
+
+  .status-badge-neutral {
+    @apply bg-slate-100 text-slate-600;
+  }
+
+  .status-badge-warning {
+    @apply bg-orange-50 text-bdb-naranja;
+  }
+
+  .status-dot {
+    @apply h-1.5 w-1.5 rounded-full;
+  }
+
+  .icon-box {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg;
+  }
+
+  .icon-box-lg {
+    @apply grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-2xl;
+  }
+
+  .empty-state {
+    @apply rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center;
+  }
+
+  .status-text-loading {
+    @apply text-sm font-semibold text-slate-500;
+  }
+
+  .status-text-error {
+    @apply text-sm font-semibold text-red-700;
+  }
+
+  /* --- Clases compartidas para vistas simples (abrir-cuenta, dashboard) --- */
+  .simple-body {
+    @apply m-0 bg-bdb-grisFondo p-6 font-system text-bdb-negro;
+  }
+
+  .simple-body h1 {
+    font-size: 2em;
+    font-weight: 700;
+    margin-block: 0.67em;
+  }
+
+  .simple-body h2 {
+    font-size: 1.5em;
+    font-weight: 700;
+    margin-block: 0.83em;
+  }
+
+  .simple-body p {
+    margin-block: 1em;
+  }
+
+  .simple-body a {
+    @apply text-bdb-azul underline;
+  }
+
+  .simple-card {
+    @apply rounded-2xl bg-white;
+  }
+
+  .simple-btn {
+    @apply cursor-pointer rounded-lg border-0 bg-bdb-azul text-white disabled:cursor-wait disabled:opacity-60;
+  }
+
+  .simple-select {
+    @apply min-h-11 w-full rounded-lg border border-slate-500 bg-white p-3;
+  }
+
+  .focus-ring-naranja :focus-visible {
+    outline: 3px solid var(--color-bdb-naranja);
+    outline-offset: 3px;
+  }
+}

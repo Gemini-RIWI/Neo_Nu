@@ -1,7 +1,7 @@
 {
   "users": [
     {
-      "id": 1,
+      "id": "1",
       "name": "Andr?s Torres",
       "document": "1000000001",
       "birthDate": "1995-04-12",
@@ -11,7 +11,7 @@
       "status": "active"
     },
     {
-      "id": 2,
+      "id": "2",
       "name": "Laura G?mez",
       "document": "1000000002",
       "birthDate": "1998-08-23",
@@ -21,7 +21,7 @@
       "status": "active"
     },
     {
-      "id": 3,
+      "id": "3",
       "name": "Wilmer Rojas",
       "document": "1000000003",
       "birthDate": "1992-02-15",
@@ -31,7 +31,7 @@
       "status": "active"
     },
     {
-      "id": 4,
+      "id": "4",
       "name": "Valentina P?rez",
       "document": "1000000004",
       "birthDate": "2010-06-10",
@@ -43,16 +43,16 @@
   ],
   "accounts": [
     {
-      "id": 1,
+      "id": "1",
       "userId": 1,
       "accountNumber": "10000000001",
       "type": "savings",
       "balance": 1250000.5,
-      "status": "active",
+      "status": "blocked",
       "createdAt": "2026-12-01T13:00:00.000Z"
     },
     {
-      "id": 2,
+      "id": "2",
       "userId": 1,
       "accountNumber": "10000000002",
       "type": "checking",
@@ -61,7 +61,7 @@
       "createdAt": "2026-12-01T13:01:00.000Z"
     },
     {
-      "id": 3,
+      "id": "3",
       "userId": 2,
       "accountNumber": "10000000003",
       "type": "savings",
@@ -70,7 +70,7 @@
       "createdAt": "2026-12-01T13:02:00.000Z"
     },
     {
-      "id": 4,
+      "id": "4",
       "userId": 2,
       "accountNumber": "10000000004",
       "type": "checking",
@@ -79,7 +79,7 @@
       "createdAt": "2026-12-01T13:03:00.000Z"
     },
     {
-      "id": 5,
+      "id": "5",
       "userId": 3,
       "accountNumber": "10000000005",
       "type": "savings",
@@ -90,7 +90,7 @@
   ],
   "transactions": [
     {
-      "id": 1,
+      "id": "1",
       "accountId": 1,
       "type": "deposit",
       "amount": 1500000,
@@ -101,7 +101,7 @@
       "relatedAccountId": null
     },
     {
-      "id": 2,
+      "id": "2",
       "accountId": 2,
       "type": "deposit",
       "amount": 500000,
@@ -112,7 +112,7 @@
       "relatedAccountId": null
     },
     {
-      "id": 3,
+      "id": "3",
       "accountId": 3,
       "type": "deposit",
       "amount": 1200000,
@@ -123,7 +123,7 @@
       "relatedAccountId": null
     },
     {
-      "id": 4,
+      "id": "4",
       "accountId": 4,
       "type": "deposit",
       "amount": 300000,
@@ -134,7 +134,7 @@
       "relatedAccountId": null
     },
     {
-      "id": 5,
+      "id": "5",
       "accountId": 5,
       "type": "deposit",
       "amount": 900000,
@@ -145,7 +145,7 @@
       "relatedAccountId": null
     },
     {
-      "id": 6,
+      "id": "6",
       "accountId": 1,
       "type": "withdrawal",
       "amount": 100000,
@@ -156,7 +156,7 @@
       "relatedAccountId": null
     },
     {
-      "id": 7,
+      "id": "7",
       "accountId": 1,
       "type": "transfer_out",
       "amount": 200000,
@@ -167,7 +167,7 @@
       "relatedAccountId": 2
     },
     {
-      "id": 8,
+      "id": "8",
       "accountId": 2,
       "type": "transfer_in",
       "amount": 200000,
@@ -178,7 +178,7 @@
       "relatedAccountId": 1
     },
     {
-      "id": 9,
+      "id": "9",
       "accountId": 1,
       "type": "transfer_out",
       "amount": 150000,
@@ -189,7 +189,7 @@
       "relatedAccountId": 3
     },
     {
-      "id": 10,
+      "id": "10",
       "accountId": 3,
       "type": "transfer_in",
       "amount": 150000,
@@ -200,7 +200,7 @@
       "relatedAccountId": 1
     },
     {
-      "id": 11,
+      "id": "11",
       "accountId": 3,
       "type": "withdrawal",
       "amount": 50000,
@@ -211,7 +211,7 @@
       "relatedAccountId": null
     },
     {
-      "id": 12,
+      "id": "12",
       "accountId": 5,
       "type": "deposit",
       "amount": 250000,
@@ -222,7 +222,7 @@
       "relatedAccountId": null
     },
     {
-      "id": 13,
+      "id": "13",
       "accountId": 5,
       "type": "transfer_out",
       "amount": 75000,
@@ -233,7 +233,7 @@
       "relatedAccountId": 1
     },
     {
-      "id": 14,
+      "id": "14",
       "accountId": 1,
       "type": "transfer_in",
       "amount": 75000,
@@ -244,7 +244,7 @@
       "relatedAccountId": 5
     },
     {
-      "id": 15,
+      "id": "15",
       "accountId": 2,
       "type": "withdrawal",
       "amount": 25000,
@@ -255,7 +255,7 @@
       "relatedAccountId": null
     },
     {
-      "id": 16,
+      "id": "16",
       "accountId": 1,
       "type": "deposit",
       "amount": 125000.5,
@@ -265,5 +265,6 @@
       "transferId": null,
       "relatedAccountId": null
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

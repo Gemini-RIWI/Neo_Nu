@@ -6,7 +6,9 @@
   "description": "Sistema bancario web académico",
   "type": "commonjs",
   "scripts": {
-    "server": "json-server --watch db.json --port 3000"
+    "server": "json-server --watch db.json --port 3000",
+    "css:build": "tailwindcss -i ./styles/global.css -o ./styles/output.css",
+    "css:watch": "tailwindcss -i ./styles/global.css -o ./styles/output.css --watch"
   },
   "dependencies": {
     "@tailwindcss/cli": "^4.3.5",

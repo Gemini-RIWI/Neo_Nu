@@ -58,7 +58,7 @@ const TRANSACTION_TYPE_META = {
     symbol: '↓',
     sign: '+',
     iconClass: 'bg-green-50 text-green-700',
-    badgeClass: 'bg-green-50 text-green-700',
+    badgeClass: 'status-badge-active',
     dotClass: 'bg-bdb-verde',
     amountClass: 'text-green-700',
   },
@@ -68,7 +68,7 @@ const TRANSACTION_TYPE_META = {
     symbol: '↓',
     sign: '+',
     iconClass: 'bg-green-50 text-green-700',
-    badgeClass: 'bg-green-50 text-green-700',
+    badgeClass: 'status-badge-active',
     dotClass: 'bg-bdb-verde',
     amountClass: 'text-green-700',
   },
@@ -78,7 +78,7 @@ const TRANSACTION_TYPE_META = {
     symbol: '↑',
     sign: '-',
     iconClass: 'bg-orange-50 text-bdb-naranja',
-    badgeClass: 'bg-orange-50 text-bdb-naranja',
+    badgeClass: 'status-badge-warning',
     dotClass: 'bg-bdb-naranja',
     amountClass: 'text-red-700',
   },
@@ -88,7 +88,7 @@ const TRANSACTION_TYPE_META = {
     symbol: '↑',
     sign: '-',
     iconClass: 'bg-orange-50 text-bdb-naranja',
-    badgeClass: 'bg-orange-50 text-bdb-naranja',
+    badgeClass: 'status-badge-warning',
     dotClass: 'bg-bdb-naranja',
     amountClass: 'text-red-700',
   },
@@ -149,7 +149,7 @@ function getAccountStatusInfo(status) {
   if (status === 'active') {
     return {
       label: 'Activa',
-      badgeClass: 'bg-green-50 text-green-700',
+      badgeClass: 'status-badge-active',
       dotClass: 'bg-bdb-verde',
       heroDotClass: 'bg-bdb-verde',
     };
@@ -157,14 +157,14 @@ function getAccountStatusInfo(status) {
   if (status === 'blocked') {
     return {
       label: 'Bloqueada',
-      badgeClass: 'bg-slate-100 text-slate-500',
+      badgeClass: 'status-badge-muted',
       dotClass: 'bg-slate-400',
       heroDotClass: 'bg-slate-300',
     };
   }
   return {
     label: status || 'Sin estado',
-    badgeClass: 'bg-slate-100 text-slate-500',
+    badgeClass: 'status-badge-muted',
     dotClass: 'bg-slate-400',
     heroDotClass: 'bg-slate-300',
   };
@@ -178,7 +178,7 @@ function getTransactionMeta(type) {
       symbol: '•',
       sign: '',
       iconClass: 'bg-slate-100 text-slate-600',
-      badgeClass: 'bg-slate-100 text-slate-600',
+      badgeClass: 'status-badge-neutral',
       dotClass: 'bg-slate-400',
       amountClass: 'text-bdb-negro',
     }
@@ -197,7 +197,7 @@ function isNotFoundError(error) {
 }
 
 function buildStatusBadgeContent(targetElement, label, dotClass) {
-  const statusDot = createElement('span', `h-1.5 w-1.5 rounded-full ${dotClass}`);
+  const statusDot = createElement('span', `status-dot ${dotClass}`);
   statusDot.setAttribute('aria-hidden', 'true');
   targetElement.replaceChildren(statusDot, document.createTextNode(label));
 }
@@ -205,7 +205,7 @@ function buildStatusBadgeContent(targetElement, label, dotClass) {
 function createBackToAccountsLink() {
   const link = createElement(
     'a',
-    'mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-bdb-azul px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-900/10 transition hover:bg-bdb-azulOscuro focus:outline-none focus:ring-4 focus:ring-blue-200',
+    'btn-primary-compact mt-6 shadow-lg shadow-blue-900/10',
     'Volver a mis cuentas'
   );
   link.href = ACCOUNTS_LIST_URL;
@@ -220,11 +220,11 @@ function showAccessDenied() {
 
   const panel = createElement(
     'div',
-    'rounded-3xl border border-slate-100 bg-white px-6 py-12 text-center shadow-sm'
+    'rounded-3xl border border-slate-100 bg-white px-6 py-12 text-center shadow-xs'
   );
   const icon = createElement(
     'span',
-    'mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-red-50 text-2xl font-extrabold text-red-700',
+    'icon-box-lg mx-auto bg-red-50 font-extrabold text-red-700',
     '!'
   );
   icon.setAttribute('aria-hidden', 'true');
@@ -250,18 +250,18 @@ function showLoadError(error, retryHandler) {
 
   const panel = createElement(
     'div',
-    'rounded-3xl border border-red-100 bg-white px-6 py-10 text-center shadow-sm'
+    'rounded-3xl border border-red-100 bg-white px-6 py-10 text-center shadow-xs'
   );
   const message = createElement(
     'p',
-    'text-sm font-semibold text-red-700',
+    'status-text-error',
     'No pudimos cargar el detalle de la cuenta. Verifica tu conexión e inténtalo de nuevo.'
   );
   const actions = createElement('div', 'mt-5 flex flex-wrap items-center justify-center gap-3');
 
   const retryButton = createElement(
     'button',
-    'inline-flex min-h-11 items-center justify-center rounded-xl bg-red-50 px-5 py-2.5 text-sm font-bold text-red-700 transition hover:bg-red-100',
+    'btn-retry-lg',
     'Volver a intentar'
   );
   retryButton.type = 'button';
@@ -269,7 +269,7 @@ function showLoadError(error, retryHandler) {
 
   const backLink = createElement(
     'a',
-    'inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-bdb-azul transition hover:border-blue-200 hover:bg-blue-50',
+    'btn-secondary-compact',
     'Volver a mis cuentas'
   );
   backLink.href = ACCOUNTS_LIST_URL;
@@ -299,7 +299,7 @@ function renderAccountDetail(account) {
 
   buildStatusBadgeContent(accountHeroStatus, statusInfo.label, statusInfo.heroDotClass);
 
-  accountStatusBadge.className = `inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${statusInfo.badgeClass}`;
+  accountStatusBadge.className = `status-badge ${statusInfo.badgeClass}`;
   buildStatusBadgeContent(accountStatusBadge, statusInfo.label, statusInfo.dotClass);
 
   pageStatus.replaceChildren();
@@ -311,13 +311,13 @@ function createTransactionItem(transaction) {
   const meta = getTransactionMeta(transaction.type);
   const card = createElement(
     'article',
-    'flex flex-col gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition duration-200 hover:shadow-md sm:flex-row sm:items-center sm:justify-between'
+    'item-card flex flex-col gap-4 p-5 hover:shadow-md sm:flex-row sm:items-center sm:justify-between'
   );
 
   const left = createElement('div', 'flex items-start gap-3.5');
   const icon = createElement(
     'span',
-    `grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg font-extrabold ${meta.iconClass}`,
+    `icon-box font-extrabold ${meta.iconClass}`,
     meta.symbol
   );
   icon.setAttribute('aria-hidden', 'true');
@@ -333,7 +333,7 @@ function createTransactionItem(transaction) {
 
   const badge = createElement(
     'span',
-    `inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${meta.badgeClass}`
+    `status-badge-sm ${meta.badgeClass}`
   );
   buildStatusBadgeContent(badge, `${meta.category} · ${meta.label}`, meta.dotClass);
   headerRow.append(badge);
@@ -365,11 +365,11 @@ function createTransactionItem(transaction) {
 function showEmptyTransactions() {
   const panel = createElement(
     'div',
-    'rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center'
+    'empty-state'
   );
   const icon = createElement(
     'span',
-    'mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-2xl text-bdb-azul',
+    'icon-box-lg mx-auto bg-blue-50 text-bdb-azul',
     '↻'
   );
   icon.setAttribute('aria-hidden', 'true');
@@ -394,12 +394,12 @@ function showTransactionsError(error, retryHandler) {
 
   const message = createElement(
     'p',
-    'text-sm font-semibold text-red-700',
+    'status-text-error',
     'No pudimos cargar los movimientos de esta cuenta. Inténtalo de nuevo.'
   );
   const retryButton = createElement(
     'button',
-    'mt-3 rounded-lg bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition hover:bg-red-100',
+    'btn-retry mt-3',
     'Volver a intentar'
   );
   retryButton.type = 'button';
@@ -411,7 +411,7 @@ function showTransactionsError(error, retryHandler) {
 // Consulta, ordena (más reciente primero) y renderiza los movimientos de la cuenta.
 async function loadAccountTransactions(accountId) {
   transactionsStatus.replaceChildren(
-    createElement('p', 'text-sm font-semibold text-slate-500', 'Cargando movimientos...')
+    createElement('p', 'status-text-loading', 'Cargando movimientos...')
   );
   transactionsList.replaceChildren();
   transactionsCountBadge.textContent = '';
@@ -464,7 +464,7 @@ async function loadAccountDetail() {
 
   accountContent.classList.add('hidden');
   pageStatus.replaceChildren(
-    createElement('p', 'text-sm font-semibold text-slate-500', 'Cargando información de la cuenta...')
+    createElement('p', 'status-text-loading', 'Cargando información de la cuenta...')
   );
 
   try {
