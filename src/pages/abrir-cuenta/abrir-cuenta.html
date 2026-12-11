@@ -4,25 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Apertura de cuenta | Neo Nu</title>
-  <link rel="stylesheet" href="../../styles/global.css">
+  <link rel="stylesheet" href="../../../styles/output.css">
   <link rel="stylesheet" href="./abrir-cuenta.css">
   <script type="module" src="./abrir-cuenta.js"></script>
 </head>
-<body>
-  <main>
+<body class="simple-body focus-ring-naranja">
+  <main class="simple-card mx-auto my-10 max-w-[560px] p-7">
     <a href="../cuentas/cuentas.html">← Mis cuentas</a>
     <h1>Abrir una cuenta</h1>
-    <p>Tu nueva cuenta estará activa y tendrá un saldo inicial de $0 COP.</p>
-    <form id="formulario-apertura">
+    <p class="leading-[1.6]">Tu nueva cuenta estará activa y tendrá un saldo inicial de $0 COP.</p>
+    <form id="formulario-apertura" class="mt-6 grid gap-4">
       <label for="tipo-cuenta">Tipo de cuenta</label>
-      <select id="tipo-cuenta" name="type" required>
+      <select id="tipo-cuenta" name="type" class="simple-select" required>
         <option value="">Selecciona una opción</option>
         <option value="savings">Cuenta de ahorros</option>
         <option value="checking">Cuenta corriente</option>
       </select>
-      <button id="boton-abrir" type="submit">Abrir cuenta</button>
+      <button id="boton-abrir" type="submit" class="simple-btn min-h-11 p-3">Abrir cuenta</button>
     </form>
-    <p id="estado-apertura" role="status" aria-live="polite"></p>
+    <p id="estado-apertura" class="leading-[1.6]" role="status" aria-live="polite"></p>
     <a id="ver-cuenta" href="../cuentas/cuentas.html" hidden>Ver mi nueva cuenta</a>
   </main>
 </body>

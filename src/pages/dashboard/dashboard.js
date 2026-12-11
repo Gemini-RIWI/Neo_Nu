@@ -18,22 +18,100 @@ const listaMovimientos = document.getElementById('ultimos-movimientos');
 const estadoMovimientos = document.getElementById('estado-movimientos');
 const botonReintentar = document.getElementById('reintentar');
 
-function mostrarMovimiento(movimiento) {
-  const elemento = document.createElement('li');
-  const titulo = document.createElement('p');
-  const nombres = {
-    deposit: 'Depósito', withdrawal: 'Retiro',
-    transfer_in: 'Transferencia recibida', transfer_out: 'Transferencia enviada',
-  };
-  titulo.textContent = movimiento.description || nombres[movimiento.type] || 'Movimiento';
+const MOVIMIENTO_META = {
+  deposit: {
+    label: 'Depósito',
+    category: 'Ingreso',
+    symbol: '↓',
+    sign: '+',
+    iconClass: 'bg-green-50 text-green-700',
+    badgeClass: 'status-badge-active',
+    dotClass: 'bg-bdb-verde',
+    amountClass: 'text-green-700',
+  },
+  transfer_in: {
+    label: 'Transferencia recibida',
+    category: 'Ingreso',
+    symbol: '↓',
+    sign: '+',
+    iconClass: 'bg-green-50 text-green-700',
+    badgeClass: 'status-badge-active',
+    dotClass: 'bg-bdb-verde',
+    amountClass: 'text-green-700',
+  },
+  withdrawal: {
+    label: 'Retiro',
+    category: 'Egreso',
+    symbol: '↑',
+    sign: '-',
+    iconClass: 'bg-orange-50 text-bdb-naranja',
+    badgeClass: 'status-badge-warning',
+    dotClass: 'bg-bdb-naranja',
+    amountClass: 'text-red-700',
+  },
+  transfer_out: {
+    label: 'Transferencia enviada',
+    category: 'Egreso',
+    symbol: '↑',
+    sign: '-',
+    iconClass: 'bg-orange-50 text-bdb-naranja',
+    badgeClass: 'status-badge-warning',
+    dotClass: 'bg-bdb-naranja',
+    amountClass: 'text-red-700',
+  },
+};
 
-  const monto = document.createElement('p');
-  let signo = '';
-  if (movimiento.type === 'deposit' || movimiento.type === 'transfer_in') signo = '+';
-  if (movimiento.type === 'withdrawal' || movimiento.type === 'transfer_out') signo = '-';
-  monto.textContent = signo + formatCurrency(Math.abs(movimiento.amount));
+function obtenerMetaMovimiento(type) {
+  return (
+    MOVIMIENTO_META[type] || {
+      label: 'Movimiento',
+      category: 'Movimiento',
+      symbol: '•',
+      sign: '',
+      iconClass: 'bg-slate-100 text-slate-600',
+      badgeClass: 'status-badge-neutral',
+      dotClass: 'bg-slate-400',
+      amountClass: 'text-bdb-negro',
+    }
+  );
+}
+
+function mostrarMovimiento(movimiento) {
+  const meta = obtenerMetaMovimiento(movimiento.type);
+
+  const elemento = document.createElement('li');
+  elemento.className =
+    'item-card flex flex-col gap-4 p-5 hover:shadow-md sm:flex-row sm:items-center sm:justify-between';
+
+  const izquierda = document.createElement('div');
+  izquierda.className = 'flex items-start gap-3.5 min-w-0';
+
+  const icono = document.createElement('span');
+  icono.className = `icon-box font-extrabold ${meta.iconClass}`;
+  icono.textContent = meta.symbol;
+  icono.setAttribute('aria-hidden', 'true');
+
+  const info = document.createElement('div');
+  info.className = 'min-w-0';
+
+  const filaTitulo = document.createElement('div');
+  filaTitulo.className = 'flex flex-wrap items-center gap-2';
+
+  const titulo = document.createElement('p');
+  titulo.className = 'break-words text-sm font-extrabold text-bdb-negro';
+  titulo.textContent = movimiento.description || meta.label;
+
+  const badge = document.createElement('span');
+  badge.className = `status-badge-sm ${meta.badgeClass}`;
+  const punto = document.createElement('span');
+  punto.className = `status-dot ${meta.dotClass}`;
+  punto.setAttribute('aria-hidden', 'true');
+  badge.append(punto, document.createTextNode(`${meta.category} · ${meta.label}`));
+
+  filaTitulo.append(titulo, badge);
 
   const fecha = document.createElement('p');
+  fecha.className = 'mt-1.5 text-xs font-medium text-slate-400';
   const fechaMovimiento = new Date(movimiento.date);
   if (Number.isNaN(fechaMovimiento.getTime())) {
     fecha.textContent = 'Fecha no disponible';
@@ -41,7 +119,19 @@ function mostrarMovimiento(movimiento) {
     fecha.textContent = fechaMovimiento.toLocaleString('es-CO', { timeZone: 'America/Bogota' });
   }
 
-  elemento.append(titulo, monto, fecha);
+  info.append(filaTitulo, fecha);
+  izquierda.append(icono, info);
+
+  const derecha = document.createElement('div');
+  derecha.className =
+    'flex items-baseline justify-between border-t border-dashed border-slate-200 pt-3 sm:block sm:border-0 sm:pt-0 sm:text-right';
+
+  const monto = document.createElement('p');
+  monto.className = `text-base font-extrabold tracking-tight ${meta.amountClass}`;
+  monto.textContent = meta.sign + formatCurrency(Math.abs(movimiento.amount));
+
+  derecha.append(monto);
+  elemento.append(izquierda, derecha);
   listaMovimientos.append(elemento);
 }
 

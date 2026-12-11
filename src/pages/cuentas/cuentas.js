@@ -116,13 +116,13 @@ function getAccountType(type) {
 function createAccountCard(account) {
   const card = createElement(
     'article',
-    'account-card overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg'
+    'account-card item-card overflow-hidden hover:-translate-y-1 hover:shadow-lg'
   );
   const top = createElement('div', 'flex items-start justify-between p-5 pb-4');
   const identity = createElement('div', 'flex items-center gap-3');
   const icon = createElement(
     'span',
-    'grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-lg text-bdb-azul',
+    'icon-box bg-blue-50 text-bdb-azul',
     '▣'
   );
   icon.setAttribute('aria-hidden', 'true');
@@ -137,14 +137,14 @@ function createAccountCard(account) {
   const isActive = account.status === 'active';
   const badge = createElement(
     'span',
-    `inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-      isActive ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-500'
+    `status-badge ${
+      isActive ? 'status-badge-active' : 'status-badge-muted'
     }`,
     isActive ? 'Activa' : account.status === 'blocked' ? 'Bloqueada' : account.status || 'Sin estado'
   );
   const statusDot = createElement(
     'span',
-    `h-1.5 w-1.5 rounded-full ${isActive ? 'bg-bdb-verde' : 'bg-slate-400'}`
+    `status-dot ${isActive ? 'bg-bdb-verde' : 'bg-slate-400'}`
   );
   statusDot.setAttribute('aria-hidden', 'true');
   badge.prepend(statusDot);
@@ -174,7 +174,7 @@ function createAccountCard(account) {
   if (account.status === 'active' || account.status === 'blocked') {
     const boton = document.createElement('button');
     boton.type = 'button';
-    boton.className = 'rounded-lg border px-3 py-2 text-sm text-bdb-azul';
+    boton.className = 'btn-outline-sm';
     boton.textContent = isActive ? 'Bloquear cuenta' : 'Desbloquear cuenta';
     boton.addEventListener('click', async () => {
       if (boton.disabled) return;
@@ -197,11 +197,11 @@ function createAccountCard(account) {
 function showEmptyState() {
   const panel = createElement(
     'div',
-    'col-span-full rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center'
+    'empty-state col-span-full'
   );
   const icon = createElement(
     'span',
-    'mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-2xl text-bdb-azul',
+    'icon-box-lg mx-auto bg-blue-50 text-bdb-azul',
     '▣'
   );
   icon.setAttribute('aria-hidden', 'true');
@@ -212,7 +212,7 @@ function showEmptyState() {
   );
   const action = createElement(
     'a',
-    'mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-bdb-azul px-5 py-2.5 text-sm font-bold text-white transition hover:bg-bdb-azulOscuro',
+    'btn-primary-compact mt-5',
     'Abrir una cuenta'
   );
   action.href = '../abrir-cuenta/abrir-cuenta.html';
@@ -229,12 +229,12 @@ function showError(error) {
 
   const message = createElement(
     'p',
-    'text-sm font-semibold text-red-700',
+    'status-text-error',
     'No pudimos cargar tus cuentas. Verifica tu conexión e inténtalo de nuevo.'
   );
   const retry = createElement(
     'button',
-    'mt-3 rounded-lg bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition hover:bg-red-100',
+    'btn-retry mt-3',
     'Volver a intentar'
   );
   retry.type = 'button';
@@ -244,7 +244,7 @@ function showError(error) {
 
 async function loadAccounts() {
   accountsStatus.replaceChildren(
-    createElement('p', 'text-sm font-semibold text-slate-500', 'Cargando tus cuentas...')
+    createElement('p', 'status-text-loading', 'Cargando tus cuentas...')
   );
   accountsList.replaceChildren();
   totalBalance.textContent = 'Cargando...';
