@@ -74,13 +74,16 @@ export async function toggleAccountStatusWithAlert(accountId) {
 }
 import { getAccountsByUser } from '../../api/accounts.api.js';
 import { getCurrentUserId } from '../../auth/session.js';
-import { maskAccountNumber } from '../../utils/formatters.js';
 
 const accountsList = document.querySelector('#accounts-list');
 const accountsStatus = document.querySelector('#accounts-status');
-const totalBalance = document.querySelector('#total-balance');
-const accountCount = document.querySelector('#account-count');
-const accountCountBadge = document.querySelector('#account-count-badge');
+const toggleBalancesButton = document.querySelector('#toggle-balances');
+const serviceForm = document.querySelector('#service-form');
+const serviceNameInput = document.querySelector('#service-name');
+const serviceReferenceInput = document.querySelector('#service-reference');
+const serviceAmountInput = document.querySelector('#service-amount');
+const simulatedBills = document.querySelector('#simulated-bills');
+let balancesVisible = true;
 
 const currencyFormatter = new Intl.NumberFormat('es-CO', {
   style: 'currency',
@@ -114,107 +117,173 @@ function getAccountType(type) {
 }
 
 function createAccountCard(account) {
-  const card = createElement(
-    'article',
-    'account-card item-card overflow-hidden hover:-translate-y-1 hover:shadow-lg'
-  );
-  const top = createElement('div', 'flex items-start justify-between p-5 pb-4');
-  const identity = createElement('div', 'flex items-center gap-3');
-  const icon = createElement(
-    'span',
-    'icon-box bg-blue-50 text-bdb-azul',
-    '▣'
-  );
-  icon.setAttribute('aria-hidden', 'true');
-
+  const card = createElement('article', 'account-card');
+  const top = createElement('div', 'account-card-heading');
   const titleGroup = createElement('div', '');
-  titleGroup.append(
-    createElement('h3', 'text-sm font-extrabold text-bdb-negro', getAccountType(account.type)),
-    createElement('p', 'mt-1 text-xs text-slate-400', `Cuenta #${account.id}`)
-  );
-  identity.append(icon, titleGroup);
-
+  titleGroup.append(createElement('h3', 'account-card-title', getAccountType(account.type)));
   const isActive = account.status === 'active';
   const badge = createElement(
     'span',
-    `status-badge ${
-      isActive ? 'status-badge-active' : 'status-badge-muted'
-    }`,
+    `account-status ${isActive ? 'account-status-active' : 'account-status-muted'}`,
     isActive ? 'Activa' : account.status === 'blocked' ? 'Bloqueada' : account.status || 'Sin estado'
   );
-  const statusDot = createElement(
-    'span',
-    `status-dot ${isActive ? 'bg-bdb-verde' : 'bg-slate-400'}`
-  );
-  statusDot.setAttribute('aria-hidden', 'true');
-  badge.prepend(statusDot);
-  top.append(identity, badge);
+  top.append(titleGroup, badge);
 
-  const details = createElement('div', 'mx-5 border-t border-dashed border-slate-200 py-4');
+  const details = createElement('div', 'account-card-details');
   details.append(
-    createElement('p', 'text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400', 'Número de cuenta'),
-    createElement('p', 'mt-2 font-mono text-sm font-bold tracking-wider text-slate-700', maskAccountNumber(account.accountNumber))
+    createElement('p', 'account-number-label', 'Número de cuenta'),
+    createElement('p', 'account-number', account.accountNumber || `No. ${account.id}`)
   );
 
-  const bottom = createElement('div', 'flex items-end justify-between bg-slate-50/80 px-5 py-4');
-  bottom.append(
-    createElement('span', 'text-xs font-semibold text-slate-500', 'Saldo disponible'),
-    createElement('span', 'text-lg font-extrabold tracking-tight text-bdb-negro', formatCurrency(account.balance))
-  );
+  const balance = createElement('div', 'account-balance');
+  const balanceLabel = createElement('span', 'account-balance-label', 'Saldo disponible');
+  const balanceAmount = createElement('span', 'account-balance-amount', formatCurrency(account.balance));
+  balanceAmount.dataset.accountBalance = '';
+  balanceAmount.dataset.visibleBalance = formatCurrency(account.balance);
+  balance.append(balanceLabel, balanceAmount);
 
-  card.append(top, details, bottom);
-  const acciones = document.createElement('div');
-  acciones.className = 'flex items-center justify-between gap-3 p-5';
-  const enlace = document.createElement('a');
-  enlace.textContent = 'Ver detalle';
-  enlace.className = 'text-sm font-bold text-bdb-azul underline';
-  enlace.href = `../detalle-cuenta/detalle-cuenta.html?id=${encodeURIComponent(account.id)}`;
-  acciones.append(enlace);
+  const actions = createElement('div', 'account-card-actions');
+  const detailLink = createElement('a', 'account-detail-link', 'Ver detalle');
+  detailLink.href = `../detalle-cuenta/detalle-cuenta.html?id=${encodeURIComponent(account.id)}`;
+  actions.append(detailLink);
 
   if (account.status === 'active' || account.status === 'blocked') {
-    const boton = document.createElement('button');
-    boton.type = 'button';
-    boton.className = 'btn-outline-sm';
-    boton.textContent = isActive ? 'Bloquear cuenta' : 'Desbloquear cuenta';
-    boton.addEventListener('click', async () => {
-      if (boton.disabled) return;
-      boton.disabled = true;
+    const button = createElement('button', 'btn-outline-sm', isActive ? 'Congelar Cuenta' : 'Descongelar Cuenta');
+    button.type = 'button';
+    button.addEventListener('click', async () => {
+      if (button.disabled) return;
+      button.disabled = true;
       try {
-        const cuentaActualizada = await toggleAccountStatusWithAlert(account.id);
-        if (cuentaActualizada) await loadAccounts();
+        const updatedAccount = await toggleAccountStatusWithAlert(account.id);
+        if (updatedAccount) await loadAccounts();
       } catch (error) {
         window.alert(error.message);
       } finally {
-        boton.disabled = false;
+        button.disabled = false;
       }
     });
-    acciones.append(boton);
+    actions.append(button);
   }
-  card.append(acciones);
+
+  card.append(top, details, balance, actions);
   return card;
 }
 
+function updateBalanceVisibility() {
+  document.querySelectorAll('[data-account-balance]').forEach((balance) => {
+    balance.textContent = balancesVisible ? balance.dataset.visibleBalance : '••••••';
+  });
+
+  const [eyeIcon, eyeOffIcon] = toggleBalancesButton.querySelectorAll('.eye-icon');
+  eyeIcon.hidden = !balancesVisible;
+  eyeOffIcon.hidden = balancesVisible;
+  const label = balancesVisible ? 'Ocultar saldos' : 'Mostrar saldos';
+  toggleBalancesButton.setAttribute('aria-label', label);
+  toggleBalancesButton.setAttribute('title', label);
+  toggleBalancesButton.setAttribute('aria-pressed', String(!balancesVisible));
+}
+
+toggleBalancesButton.addEventListener('click', () => {
+  balancesVisible = !balancesVisible;
+  updateBalanceVisibility();
+});
+
+function getBillsStorageKey() {
+  return `neonu-simulated-bills-${getCurrentUserId()}`;
+}
+
+function getSimulatedBills() {
+  try {
+    const storedBills = JSON.parse(sessionStorage.getItem(getBillsStorageKey()) || '[]');
+    return Array.isArray(storedBills) ? storedBills : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSimulatedBills(bills) {
+  try {
+    sessionStorage.setItem(getBillsStorageKey(), JSON.stringify(bills));
+    return true;
+  } catch {
+    window.alert('No se pudo guardar la factura simulada en esta sesión.');
+    return false;
+  }
+}
+
+function renderSimulatedBills() {
+  const bills = getSimulatedBills();
+  simulatedBills.replaceChildren();
+
+  if (bills.length === 0) {
+    const emptyState = createElement('p', 'bill-empty-state bill-empty-state-inline', 'Visualiza aquí tus próximas facturas por pagar');
+    simulatedBills.append(emptyState);
+    return;
+  }
+
+  bills.forEach((bill) => {
+    const item = createElement('article', 'simulated-bill');
+    const information = createElement('div', 'simulated-bill-info');
+    information.append(
+      createElement('p', 'simulated-bill-name', bill.service),
+      createElement('p', 'simulated-bill-reference', `Número: ${bill.reference}`)
+    );
+
+    const amount = bill.amount ? formatCurrency(bill.amount) : 'Valor por confirmar';
+    const meta = createElement('div', 'simulated-bill-meta');
+    meta.append(
+      createElement('span', 'simulated-bill-amount', amount),
+      createElement('span', 'simulated-bill-status', 'Pendiente · simulación')
+    );
+
+    const removeButton = createElement('button', 'remove-bill-button', 'Quitar');
+    removeButton.type = 'button';
+    removeButton.setAttribute('aria-label', `Quitar factura simulada de ${bill.service}`);
+    removeButton.addEventListener('click', () => {
+      saveSimulatedBills(getSimulatedBills().filter((savedBill) => savedBill.id !== bill.id));
+      renderSimulatedBills();
+    });
+
+    item.append(information, meta, removeButton);
+    simulatedBills.append(item);
+  });
+}
+
+function openServiceForm(service = '') {
+  serviceForm.hidden = false;
+  if (service) serviceNameInput.value = service;
+  serviceNameInput.focus();
+}
+
+document.querySelector('#open-service-form').addEventListener('click', () => openServiceForm());
+document.querySelector('#open-recharge').addEventListener('click', () => openServiceForm('Recarga celular'));
+document.querySelector('#cancel-service-form').addEventListener('click', () => {
+  serviceForm.reset();
+  serviceForm.hidden = true;
+});
+
+serviceForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!serviceForm.reportValidity()) return;
+
+  const amount = Number(serviceAmountInput.value);
+  const newBill = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    service: serviceNameInput.value.trim(),
+    reference: serviceReferenceInput.value.trim(),
+    amount: Number.isFinite(amount) && amount > 0 ? amount : null,
+  };
+  const bills = [...getSimulatedBills(), newBill];
+
+  if (!saveSimulatedBills(bills)) return;
+  renderSimulatedBills();
+  serviceForm.reset();
+  serviceForm.hidden = true;
+});
+
 function showEmptyState() {
-  const panel = createElement(
-    'div',
-    'empty-state col-span-full'
-  );
-  const icon = createElement(
-    'span',
-    'icon-box-lg mx-auto bg-blue-50 text-bdb-azul',
-    '▣'
-  );
-  icon.setAttribute('aria-hidden', 'true');
-  panel.append(
-    icon,
-    createElement('h3', 'mt-4 text-base font-extrabold', 'Aún no tienes cuentas'),
-    createElement('p', 'mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500', 'Abre tu primera cuenta y empieza a disfrutar una forma más simple de manejar tu dinero.')
-  );
-  const action = createElement(
-    'a',
-    'btn-primary-compact mt-5',
-    'Abrir una cuenta'
-  );
+  const panel = createElement('div', 'empty-state', 'Aún no tienes cuentas');
+  const action = createElement('a', 'btn-primary-compact', 'Abrir una cuenta');
   action.href = '../abrir-cuenta/abrir-cuenta.html';
   panel.append(action);
   accountsList.append(panel);
@@ -223,33 +292,21 @@ function showEmptyState() {
 function showError(error) {
   console.error('Error al cargar las cuentas del usuario:', error);
   accountsList.replaceChildren();
-  totalBalance.textContent = '—';
-  accountCount.textContent = 'No se pudieron consultar tus productos';
-  accountCountBadge.textContent = '';
 
   const message = createElement(
     'p',
     'status-text-error',
     'No pudimos cargar tus cuentas. Verifica tu conexión e inténtalo de nuevo.'
   );
-  const retry = createElement(
-    'button',
-    'btn-retry mt-3',
-    'Volver a intentar'
-  );
+  const retry = createElement('button', 'btn-retry mt-3', 'Volver a intentar');
   retry.type = 'button';
   retry.addEventListener('click', loadAccounts);
   accountsStatus.replaceChildren(message, retry);
 }
 
 async function loadAccounts() {
-  accountsStatus.replaceChildren(
-    createElement('p', 'status-text-loading', 'Cargando tus cuentas...')
-  );
+  accountsStatus.replaceChildren(createElement('p', 'status-text-loading', 'Cargando tus cuentas...'));
   accountsList.replaceChildren();
-  totalBalance.textContent = 'Cargando...';
-  accountCount.textContent = 'Consultando tus productos';
-  accountCountBadge.textContent = '';
 
   try {
     const userId = getCurrentUserId();
@@ -260,12 +317,6 @@ async function loadAccounts() {
     }
 
     accountsStatus.replaceChildren();
-    const countLabel = `${accounts.length} ${accounts.length === 1 ? 'cuenta' : 'cuentas'}`;
-    accountCount.textContent = `Tienes ${countLabel} asociadas a tu perfil`;
-    accountCountBadge.textContent = countLabel;
-    totalBalance.textContent = formatCurrency(
-      accounts.reduce((sum, account) => sum + (Number(account.balance) || 0), 0)
-    );
 
     if (accounts.length === 0) {
       showEmptyState();
@@ -273,9 +324,11 @@ async function loadAccounts() {
     }
 
     accounts.forEach((account) => accountsList.append(createAccountCard(account)));
+    updateBalanceVisibility();
   } catch (error) {
     showError(error);
   }
 }
 
+renderSimulatedBills();
 loadAccounts();

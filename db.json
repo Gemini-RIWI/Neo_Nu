@@ -86,6 +86,60 @@
       "balance": 1075000,
       "status": "active",
       "createdAt": "2026-12-01T13:04:00.000Z"
+    },
+    {
+      "userId": 1,
+      "accountNumber": "383449193142",
+      "type": "savings",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-11T22:50:02.169Z",
+      "id": "-jqdvpRWd4U"
+    },
+    {
+      "userId": 1,
+      "accountNumber": "512179392682",
+      "type": "savings",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-11T22:50:04.128Z",
+      "id": "052122R4nog"
+    },
+    {
+      "userId": 1,
+      "accountNumber": "159457282792",
+      "type": "savings",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-11T22:52:30.408Z",
+      "id": "W-yZ2fw0C08"
+    },
+    {
+      "userId": 1,
+      "accountNumber": "668878679497",
+      "type": "checking",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-11T22:52:59.001Z",
+      "id": "wkVTECLRuOc"
+    },
+    {
+      "userId": 1,
+      "accountNumber": "906896963681",
+      "type": "savings",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-11T22:53:05.698Z",
+      "id": "4grGv-zfNs0"
+    },
+    {
+      "userId": 1,
+      "accountNumber": "308741907801",
+      "type": "checking",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-11T22:53:26.105Z",
+      "id": "aG3gCrLM_j4"
     }
   ],
   "transactions": [
