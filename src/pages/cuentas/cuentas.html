@@ -27,7 +27,7 @@
           <span aria-hidden="true">⌂</span> Inicio
         </a>
         <a class="sidebar-link-active" href="./cuentas.html" aria-current="page">
-          <span aria-hidden="true">▣</span> Mis cuentas
+          <span aria-hidden="true">▣</span> Mis Productos
         </a>
         <a class="sidebar-link" href="../historial/historial.html">
           <span aria-hidden="true">↻</span> Movimientos
@@ -58,47 +58,93 @@
       </header>
 
       <main class="app-main">
-        <section class="page-header">
-          <div>
-            <p class="page-eyebrow">TU DINERO, SIEMPRE A MANO</p>
-            <h1 class="page-title">Mis cuentas</h1>
-            <p class="page-subtitle">Consulta tus productos y mantén tus finanzas bajo control desde un solo lugar.</p>
-          </div>
-          <a class="btn-primary self-start sm:self-auto" href="../abrir-cuenta/abrir-cuenta.html">
-            <span class="text-lg leading-none" aria-hidden="true">+</span>
-            Abrir una cuenta
-          </a>
-        </section>
+        <section class="accounts-dashboard" aria-label="Productos y servicios">
+          <div class="products-panel">
+            <section class="products-column" aria-labelledby="accounts-heading">
+              <div class="products-heading">
+                <h1 id="accounts-heading" class="products-title">Tus productos</h1>
+                <button id="toggle-balances" class="visibility-toggle" type="button" aria-label="Ocultar saldos" aria-pressed="false" title="Ocultar saldos">
+                  <svg class="eye-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.7" />
+                  </svg>
+                  <svg class="eye-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden>
+                    <path d="m3 3 18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6.1 0 9.5 6 9.5 6a17 17 0 0 1-3.1 3.7M6.2 6.2C3.8 7.8 2.5 12 2.5 12s3.4 6 9.5 6c1 0 1.9-.2 2.7-.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+              <div id="accounts-status" class="mb-4" role="status" aria-live="polite"></div>
+              <div id="accounts-list" class="accounts-list scroll-anchor"></div>
+            </section>
 
-        <section class="summary-grid">
-          <div class="hero-card">
-            <div class="hero-card-ring" aria-hidden="true"></div>
-            <div class="hero-card-glow" aria-hidden="true"></div>
-            <div class="relative">
-              <p class="text-sm font-semibold text-blue-100">Saldo total en tus cuentas</p>
-              <p id="total-balance" class="hero-balance" aria-live="polite">Cargando...</p>
-              <p id="account-count" class="mt-5 text-xs font-semibold text-blue-100">Consultando tus productos</p>
-            </div>
           </div>
-          <div class="surface-card flex items-center gap-4">
-            <span class="icon-box-lg bg-orange-50 text-bdb-naranja" aria-hidden="true">↗</span>
-            <div>
-              <p class="text-sm font-bold text-bdb-negro">Tu banca, sin complicaciones</p>
-              <p class="mt-1 text-sm leading-6 text-slate-500">Revisa saldos y productos de forma segura y sencilla.</p>
-            </div>
-          </div>
-        </section>
 
-        <section aria-labelledby="accounts-heading">
-          <div class="section-header">
-            <div>
-              <h2 id="accounts-heading" class="section-title">Tus productos</h2>
-              <p class="section-subtitle">Cuentas asociadas a tu perfil</p>
-            </div>
-            <span id="account-count-badge" class="count-badge" aria-live="polite"></span>
+          <div class="account-tools">
+            <section class="today-panel" aria-labelledby="today-heading">
+              <h2 id="today-heading" class="products-title">¿Qué necesitas hacer hoy?</h2>
+              <div class="today-content">
+                <div class="today-actions">
+                  <button id="open-recharge" class="today-action" type="button">
+                    <span class="today-action-icon" aria-hidden="true">▯</span>
+                    Recargar celular
+                  </button>
+                  <button id="open-service-form" class="today-action" type="button">
+                    <span class="today-action-icon" aria-hidden="true">＋</span>
+                    Inscribir servicios
+                  </button>
+                </div>
+                <div id="simulated-bills" class="simulated-bills" aria-live="polite"></div>
+              </div>
+
+              <form id="service-form" class="service-form" hidden>
+                <div class="service-form-heading">
+                  <h3>Agregar a facturas</h3>
+                  <span>Simulación</span>
+                </div>
+                <label class="form-field">
+                  <span>Servicio</span>
+                  <input id="service-name" name="service" type="text" maxlength="50" placeholder="Ej. Energía, internet" required>
+                </label>
+                <label class="form-field">
+                  <span>Número de referencia o teléfono</span>
+                  <input id="service-reference" name="reference" type="text" inputmode="numeric" maxlength="30" placeholder="Ingresa el número" required>
+                </label>
+                <label class="form-field">
+                  <span>Valor estimado <span class="optional-label">(opcional)</span></span>
+                  <input id="service-amount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="COP">
+                </label>
+                <div class="service-form-actions">
+                  <button class="btn-primary-compact" type="submit">Agregar factura</button>
+                  <button id="cancel-service-form" class="form-cancel" type="button">Cancelar</button>
+                </div>
+              </form>
+
+            </section>
+
+            <section class="consult-section" aria-labelledby="consult-heading">
+              <h2 id="consult-heading" class="products-title">Puedes consultar</h2>
+              <a class="consult-item movements-link" href="../historial/historial.html">
+                <span class="consult-item-icon" aria-hidden="true">↗</span>
+                <span class="consult-item-label">Movimientos</span>
+                <span class="consult-item-arrow" aria-hidden="true">→</span>
+              </a>
+            </section>
+
+            <section class="more-products" aria-labelledby="more-products-heading">
+              <h2 id="more-products-heading" class="products-title">Más productos</h2>
+              <div class="more-products-list">
+                <article class="more-product-tile">
+                  <span>Productos en moneda extranjera</span>
+                  <span class="more-product-icon" aria-hidden="true">◎</span>
+                </article>
+                <a class="more-product-tile more-product-link" href="../abrir-cuenta/abrir-cuenta.html">
+                  <span>Abrir una cuenta</span>
+                  <span class="more-product-brand" aria-hidden="true">Neo Nu</span>
+                </a>
+              </div>
+            </section>
           </div>
-          <div id="accounts-status" class="mb-4" role="status" aria-live="polite"></div>
-          <div id="accounts-list" class="scroll-anchor grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
         </section>
       </main>
 
