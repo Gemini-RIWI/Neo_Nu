@@ -72,6 +72,21 @@ test('validatePhone acepta 7 a 15 dígitos con separadores y rechaza inválidos'
   }
 });
 
+test('validateAmount rechaza montos inválidos y limita a dos decimales', async () => {
+  const { validateAmount } = await loadValidators();
+
+  const invalidAmounts = [
+    null, undefined, '', '   ', true, {}, 'abc', '1,25',
+    0, -1, '1.001', 1.001, Infinity, NaN,
+  ];
+  for (const value of invalidAmounts) {
+    assert.equal(validateAmount(value).valid, false, `Debió rechazar: ${String(value)}`);
+  }
+
+  assert.deepEqual({ ...validateAmount('  +12.30  ') }, { valid: true, amount: 12.3 });
+  assert.deepEqual({ ...validateAmount(0.1 + 0.2) }, { valid: true, amount: 0.3 });
+});
+
 test('validatePassword aplica política segura de Cash Bank', async () => {
   const { validatePassword } = await loadValidators();
 

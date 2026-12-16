@@ -4,7 +4,11 @@ import {
   updateAccountBalance,
 } from "../api/accounts.api.js";
 import { createTransaction } from "../api/transactions.api.js";
-import { validateAccountActiveForOperation } from "../utils/validators.js";
+import {
+  validateAccountActiveForOperation,
+  validateAmount,
+  validateSufficientBalance,
+} from "../utils/validators.js";
 
 /** Verifica que una cuenta exista y esté activa antes de registrar una operación. */
 export async function executeAccountOperation(operationData) {
@@ -60,22 +64,30 @@ async function transferBetweenAccounts({
     return { ok: false, message: `Cuenta de destino: ${targetValidation.message}` };
   }
 
-  const numericAmount = Number(amount);
-  if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-    return { ok: false, message: "El monto a transferir debe ser un número mayor que cero." };
+  const amountValidation = validateAmount(amount);
+  if (!amountValidation.valid) {
+    return { ok: false, message: amountValidation.message };
   }
 
-  const currentSourceBalance = Number(sourceAccount.balance) || 0;
-  const currentTargetBalance = Number(targetAccount.balance) || 0;
-  if (numericAmount > currentSourceBalance) {
-    return {
-      ok: false,
-      message: "Saldo insuficiente en la cuenta de origen para realizar la transferencia.",
-    };
+  const balanceValidation = validateSufficientBalance(
+    sourceAccount.balance,
+    amountValidation.amount
+  );
+  if (!balanceValidation.valid) {
+    return { ok: false, message: balanceValidation.message };
   }
 
-  const newSourceBalance = currentSourceBalance - numericAmount;
-  const newTargetBalance = currentTargetBalance + numericAmount;
+  const currentTargetBalance = Number(targetAccount.balance);
+  if (!Number.isFinite(currentTargetBalance) || currentTargetBalance < 0) {
+    return { ok: false, message: "El saldo disponible de la cuenta destino no es válido." };
+  }
+
+  const amountInCents = Math.round(amountValidation.amount * 100);
+  const newSourceBalance =
+    (Math.round(Number(sourceAccount.balance) * 100) - amountInCents) / 100;
+  const newTargetBalance =
+    (Math.round(currentTargetBalance * 100) + amountInCents) / 100;
+  const normalizedAmount = amountValidation.amount;
   const operationDate = new Date().toISOString();
   const cleanDescription =
     typeof description === "string" && description.trim()
@@ -93,7 +105,7 @@ async function transferBetweenAccounts({
     createTransaction({
       accountId: sourceAccount.id,
       type: "transfer_out",
-      amount: numericAmount,
+      amount: normalizedAmount,
       description: `${cleanDescription} -> ${targetLabel}`,
       relatedAccountId: targetAccount.id,
       date: operationDate,
@@ -101,7 +113,7 @@ async function transferBetweenAccounts({
     createTransaction({
       accountId: targetAccount.id,
       type: "transfer_in",
-      amount: numericAmount,
+      amount: normalizedAmount,
       description: `${cleanDescription} <- ${sourceLabel}`,
       relatedAccountId: sourceAccount.id,
       date: operationDate,
@@ -113,7 +125,7 @@ async function transferBetweenAccounts({
     receipt: {
       reference: `TRX-${Date.now()}`,
       date: operationDate,
-      amount: numericAmount,
+      amount: normalizedAmount,
       description: cleanDescription,
       sourceAccount: {
         id: sourceAccount.id,
