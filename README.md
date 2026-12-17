@@ -1,15 +1,84 @@
+# Cash Bank
+
+## Integrantes
+
+- Andrés Orozco 
+- Wilmer Camargo
+- Laura Fracica
+- Esteban Zapata
+
+## ¿Qué es Cash Bank?
+
+Cash Bank es un proyecto académico de banca virtual. Permite a sus usuarios
+administrar cuentas de ahorro y corrientes desde una interfaz web sencilla,
+consultar sus productos y realizar operaciones bancarias de demostración.
+El proyecto usa Node.js, JSON Server y una base de datos local en `db.json`;
+no es un servicio financiero real.
+
+## Funcionalidades
+
+- Registro de usuarios mayores de edad e inicio de sesión con cuentas de demostración.
+- Apertura de cuentas de ahorro y corrientes, con un máximo de tres cuentas de cada
+  tipo por usuario.
+- Panel con resumen de productos, consulta de cuentas y detalle de saldos y movimientos.
+- Depósitos, retiros, transferencias entre cuentas propias y transferencias a terceros.
+- Historial de transacciones.
+- Consulta y edición de datos del perfil.
+- Cambio y recuperación de contraseña mediante pregunta de seguridad.
+- Validaciones de datos, contraseñas y operaciones bancarias.
+
+## Cómo ejecutar y probar el banco localmente
+
+1. Instala [Node.js](https://nodejs.org/) y Git.
+2. Clona el repositorio de GitHub:
+
+   ```bash
+   git clone https://github.com/Gemini-RIWI/Neo_Nu.git
+   ```
+
+3. Entra en la carpeta del proyecto:
+
+   ```bash
+   cd Neo_Nu
+   ```
+
+4. Instala las dependencias:
+
+   ```bash
+   npm install
+   ```
+
+5. Inicia el banco y su API:
+
+   ```bash
+   npm start
+   ```
+
+6. Mientras la terminal siga abierta, visita
+   [http://localhost:3000/landingpage.html](http://localhost:3000/landingpage.html).
+   Desde la página puedes registrarte o iniciar sesión con un usuario de prueba.
+7. Para recorrer el banco, abre el panel y prueba las secciones de cuentas,
+   movimientos, depósitos, retiros, transferencias y perfil. Las operaciones
+   modifican la base local `db.json`; haz una copia de ese archivo antes de probar
+   si quieres conservar intactos los datos de demostración.
+8. Para ejecutar la suite automatizada, abre otra terminal en la carpeta del
+   proyecto y ejecuta:
+
+   ```bash
+   npm test
+   ```
+
 ## API de desarrollo
 
 Requiere Node.js y npm. Desde la raíz del proyecto:
 
 ```bash
-npm install
 npm start
 ```
 
-Abre **http://localhost:3000/landingpage.html**. Este comando inicia el frontend y
-la API juntos, incluidos los endpoints de recuperación y validación de credenciales.
-Mantén esa terminal abierta mientras usas el banco. `npm run server` es equivalente.
+Este comando inicia el frontend y la API juntos, incluidos los endpoints de
+recuperación y validación de credenciales. Mantén esa terminal abierta mientras
+usas el banco. `npm run server` es equivalente.
 
 Live Server sigue siendo compatible, pero también necesitas iniciar `npm start`:
 abrir solo el HTML en el puerto 5500 no inicia la API del puerto 3000. Si la cédula
