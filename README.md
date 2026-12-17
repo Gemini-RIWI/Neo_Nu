@@ -1,64 +1,85 @@
+# Cash Bank
+
+## Integrantes
+
+- Andrés Orozco 
+- Wilmer Camargo
+- Laura Fracica
+- Esteban Zapata
+
+## ¿Qué es Cash Bank?
+
+Cash Bank es un proyecto académico de banca virtual. Permite a sus usuarios
+administrar cuentas de ahorro y corrientes desde una interfaz web sencilla,
+consultar sus productos y realizar operaciones bancarias de demostración.
+El proyecto usa Node.js, JSON Server y una base de datos local en `db.json`;
+no es un servicio financiero real.
+
+## Funcionalidades
+
+- Registro de usuarios mayores de edad e inicio de sesión con cuentas de demostración.
+- Apertura de cuentas de ahorro y corrientes, con un máximo de tres cuentas de cada
+  tipo por usuario.
+- Panel con resumen de productos, consulta de cuentas y detalle de saldos y movimientos.
+- Depósitos, retiros, transferencias entre cuentas propias y transferencias a terceros.
+- Historial de transacciones.
+- Consulta y edición de datos del perfil.
+- Cambio y recuperación de contraseña mediante pregunta de seguridad.
+- Validaciones de datos, contraseñas y operaciones bancarias.
+
+## Cómo ejecutar y probar el banco localmente
+
+1. Instala [Node.js](https://nodejs.org/) y Git.
+2. Clona el repositorio de GitHub:
+
+   ```bash
+   git clone https://github.com/Gemini-RIWI/Neo_Nu.git
+   ```
+
+3. Entra en la carpeta del proyecto:
+
+   ```bash
+   cd Neo_Nu
+   ```
+
+4. Instala las dependencias:
+
+   ```bash
+   npm install
+   ```
+
+5. Inicia el banco y su API:
+
+   ```bash
+   npm start
+   ```
+
+6. Mientras la terminal siga abierta, visita
+   [http://localhost:3000/landingpage.html](http://localhost:3000/landingpage.html).
+   Desde la página puedes registrarte o iniciar sesión con un usuario de prueba.
+7. Para recorrer el banco, abre el panel y prueba las secciones de cuentas,
+   movimientos, depósitos, retiros, transferencias y perfil. Las operaciones
+   modifican la base local `db.json`; haz una copia de ese archivo antes de probar
+   si quieres conservar intactos los datos de demostración.
+8. Para ejecutar la suite automatizada, abre otra terminal en la carpeta del
+   proyecto y ejecuta:
+
+   ```bash
+   npm test
+   ```
+
 ## API de desarrollo
 
 Requiere Node.js y npm. Desde la raíz del proyecto:
 
 ```bash
-npm install
 npm start
 ```
 ----------------------------------------------------------------------------------------------
 
-## Instalacion de dependencias 
-
-Se instalaron las siguientes herramientas y librerías para el desarrollo del proyecto **Cash Bank**:
-
-- **Tailwind CSS (v4.3.5):** Framework para la creación de estilos.
-- **@tailwindcss/cli (v4.3.5):** Herramienta de línea de comandos de Tailwind CSS.
-- **SweetAlert2 (v11.26.26):** Librería para crear alertas y ventanas emergentes.
-- **Animate.css (v4.1.1):** Librería de animaciones CSS.
-
-### Archivos de configuración
-
-- `package.json`
-- `package-lock.json`
-- `.gitignore` (excluye la carpeta `node_modules/`).
-
-- ----
-
-## Modulo de Perfil y Datos Personales 
-
-### ¿Para qué sirve?
-Permite que el titular de una cuenta en **Cash Bank** consulte y actualice su información personal y de contacto (nombre completo, correo electrónico, teléfono celular, ciudad y dirección de residencia) manteniendo protegidos los datos de identidad y ofreciendo una navegación consistente desde la interfaz.
-
-### ¿Qué hace?
-* **Carga los datos del usuario activo:** consulta la sesión actual y obtiene el perfil del usuario para rellenar tanto la tarjeta resumen como el formulario editable.
-* **Protege campos no editables:** mantiene tipo de documento y número de documento en modo solo lectura (`readonly`) y conserva sus valores originales al enviar actualizaciones.
-* **Valida información y detecta duplicados (`BANK-27`):** verifica campos obligatorios, formato de correo y teléfono, y comprueba que el correo o teléfono no estén en uso por otro usuario.
-* **Integra confirmaciones y alertas con SweetAlert2:** solicita confirmación antes de guardar o descartar cambios, y notifica éxitos o errores en los campos y en alertas visibles.
-* **Gestiona navegación del perfil y acciones del formulario:** habilita el acceso al perfil desde el avatar en las vistas (incluyendo transferencia entre cuentas propias), permite **Restablecer datos**, **Guardar cambios** y **Volver a inicio**, y mantiene la identidad visual de **Cash Bank**.
-
----
-
-## Endpoints y rutas utilizadas en el módulo de perfil
-
-* **Sesión actual (`src/auth/session.js`):**
-  * `getCurrentUserId()` — obtiene el identificador del usuario autenticado en la sesión activa.
-* **Usuarios (`src/api/users.api.js`):**
-  * `GET /users/:id` (`getUserById(userId)`) — consulta los datos del perfil del usuario actual.
-  * `GET /users` (`getUsers()` / `listUsers()`, si está disponible) — consulta usuarios registrados para validar duplicados de correo o teléfono en otro titular.
-  * `PUT /users/:id` o `PATCH /users/:id` (`updateUser(userId, payload)`) — guarda los datos actualizados del perfil preservando campos protegidos como el documento.
-* **Rutas de vistas HTML (`src/pages/perfil/`):**
-  * `src/pages/perfil/perfil.html` — vista principal del perfil del titular.
-  * `../dashboard/dashboard.html` — regreso a inicio desde la marca y el botón **Volver a inicio**.
-  * `../cambiar-contrasena/cambiar-contrasena.html` — acceso a cambio de contraseña.
-  * `../perfil/perfil.html` — destino al hacer clic en el avatar desde otras pantallas (como `transferencia-propia.html`).
-
------------------------------------------------------------------------------------------------------------------------
-
-- 
-Abre **http://localhost:3000/landingpage.html**. Este comando inicia el frontend y
-la API juntos, incluidos los endpoints de recuperación y validación de credenciales.
-Mantén esa terminal abierta mientras usas el banco. `npm run server` es equivalente.
+Este comando inicia el frontend y la API juntos, incluidos los endpoints de
+recuperación y validación de credenciales. Mantén esa terminal abierta mientras
+usas el banco. `npm run server` es equivalente.
 
 Live Server sigue siendo compatible, pero también necesitas iniciar `npm start`:
 abrir solo el HTML en el puerto 5500 no inicia la API del puerto 3000. Si la cédula
