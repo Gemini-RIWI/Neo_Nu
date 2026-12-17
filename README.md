@@ -1,12 +1,5 @@
 # Cash Bank
 
-## Integrantes
-
-- Andrés Orozco 
-- Wilmer Camargo
-- Laura Fracica
-- Esteban Zapata
-
 ## ¿Qué es Cash Bank?
 
 Cash Bank es un proyecto académico de banca virtual. Permite a sus usuarios
@@ -189,4 +182,11 @@ en el servidor para cubrir peticiones directas o simultáneas de diferentes clie
 
 `npm test` incluye los casos de registro, mayoría de edad, duplicados y límite por
 tipo, además de las pruebas existentes de perfil y contraseña.
+
+## Autores
+
+- Andrés Orozco 
+- Wilmer Camargo
+- Laura Fracica
+- Esteban Zapata
 
