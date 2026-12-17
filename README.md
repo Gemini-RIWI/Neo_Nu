@@ -1,41 +1,62 @@
-## API de desarrollo
+## Instalación y ejecución local
 
-Requiere Node.js y npm. Desde la raíz del proyecto:
+Requiere Node.js y npm. Desde la raíz del proyecto instala las dependencias e inicia
+JSON Server en `http://localhost:3000`:
 
 ```bash
 npm install
 npm start
 ```
 
-Abre **http://localhost:3000/landingpage.html**. Este comando inicia el frontend y
-la API juntos, incluidos los endpoints de recuperación y validación de credenciales.
-Mantén esa terminal abierta mientras usas el banco. `npm run server` es equivalente.
+En otra terminal, sirve la carpeta raíz del proyecto por HTTP con una extensión como
+Live Server de VS Code. Abre `src/pages/login/login.html`; las páginas usan módulos
+ES y no están pensadas para abrirse directamente con `file://`. La URL de la API se
+configura en `src/config/config.js`.
 
-Live Server sigue siendo compatible, pero también necesitas iniciar `npm start`:
-abrir solo el HTML en el puerto 5500 no inicia la API del puerto 3000. Si la cédula
-no permite continuar y aparece un error de conexión, comprueba que el banco esté
-ejecutándose con este comando. El CLI de JSON Server por sí solo no incluye los
-endpoints de recuperación.
+Si modificas los estilos globales, regenera el CSS compilado con `npm run css:build`.
+Para ejecutar las pruebas automatizadas:
 
-## Datos de ingreso al banco (usuarios de demostración)
+```bash
+npm test
+```
 
-Abre **http://localhost:3000/landingpage.html** y selecciona **Iniciar sesión**. Ingresa
-con la **cédula** y la **contraseña** de la siguiente tabla. Para recuperar el
-acceso, selecciona **Olvidé mi contraseña** y responde la pregunta asociada a esa cédula.
+Las pruebas usan Node.js y una API simulada; no requieren iniciar JSON Server ni
+modifican `db.json`.
 
-| Usuario | Cédula para ingresar | Contraseña inicial | Pregunta de seguridad | Respuesta de seguridad |
-| --- | --- | --- | --- | --- |
-| Andrés Torres | `1000000001` | `Demo1234!` | ¿Cómo se llamaba tu primera mascota? | `Luna` |
-| Laura Gómez | `1000000002` | `Demo1234!` | ¿Cómo se llamaba tu primera mascota? | `Toby` |
-| Wilmer Rojas | `1000000003` | `Demo1234!` | ¿Cómo se llamaba tu primera escuela? | `Colegio Central` |
-| Valentina Pérez | `1000000004` | `Demo1234!` | ¿Cómo se llamaba tu mejor amigo de la infancia? | `Lucía` |
+## Modelo de datos
 
-Estos datos son ficticios y corresponden a los usuarios de prueba incluidos en
-`db.json`. Si cambias una contraseña, debes ingresar con la nueva clave.
-Las preguntas se muestran en español tanto en el registro como en la recuperación.
-Las respuestas conservan los acentos: por ejemplo, escribe `Lucía` con tilde.
-Valentina es un usuario menor de edad preexistente para pruebas; los registros
-nuevos de menores de 18 años están bloqueados.
+`db.json` es la base de datos local de JSON Server y contiene tres colecciones:
+
+| Colección | Campos principales | Relaciones y valores |
+| --- | --- | --- |
+| `users` | `id`, `name`/`fullName`, `document`, `birthDate`, `email`, `phone`, `password`, `status`; perfil opcional: `city`, `address` | `password` se guarda como hash. `id` se referencia desde `accounts.userId`. |
+| `accounts` | `id`, `userId`, `accountNumber`, `type`, `balance`, `status`, `createdAt` | `type`: `savings` o `checking`; `status`: `active` o `blocked`; `balance` es numérico en COP. |
+| `transactions` | `id`, `accountId`, `type`, `amount`, `description`, `date`, `balanceAfter`, `transferId`, `relatedAccountId` | `accountId` relaciona el movimiento con una cuenta. Tipos: `deposit`, `withdrawal`, `transfer_out`, `transfer_in`; campos de transferencia pueden ser nulos u omitirse. `amount` es positivo y admite hasta dos decimales. |
+
+JSON Server puede generar IDs como cadenas; los IDs de los datos iniciales también
+pueden ser números. El frontend normaliza las comparaciones de IDs entre ambos
+formatos. Una transferencia se refleja como un movimiento de salida y otro de
+entrada, cada uno asociado a su propia cuenta.
+
+## API local
+
+JSON Server expone los recursos REST en `http://localhost:3000`. Las funciones del
+frontend que consumen estos recursos están en `src/api/`.
+
+| Método y ruta | Uso |
+| --- | --- |
+| `GET /users`, `GET /users/:id` | Consultar usuarios; admite filtros como `?email=` y `?document=`. |
+| `POST /users`, `PATCH /users/:id` | Registrar usuario y actualizar datos permitidos del usuario. Las contraseñas se hashean en la capa API. |
+| `GET /accounts?userId=:id`, `GET /accounts/:id`, `GET /accounts?accountNumber=:n` | Consultar cuentas por usuario, ID o número bancario. |
+| `POST /accounts` | Abrir una cuenta. |
+| `PATCH /accounts/:id` | Actualizar estado o saldo de la cuenta. El saldo se envía como valor nuevo, no como delta. |
+| `GET /transactions?accountId=:id` | Consultar movimientos de una cuenta. |
+| `GET /transactions` | Consultar movimientos, con filtros opcionales `accountId` y `type`. |
+| `POST /transactions` | Registrar movimiento; el cliente valida cuenta, tipo no vacío, monto positivo finito y fecha válida. |
+
+La URL base actual está fijada en `src/config/config.js`. JSON Server es un backend
+de desarrollo: la validación del frontend y los filtros no sustituyen autorización,
+validación ni transacciones atómicas en un servidor de producción.
 
 ## Cambio de contraseña (BANK-26)
 
