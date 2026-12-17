@@ -107,95 +107,72 @@ Las respuestas conservan los acentos: por ejemplo, escribe `Lucía` con tilde.
 Valentina es un usuario menor de edad preexistente para pruebas; los registros
 nuevos de menores de 18 años están bloqueados.
 
-## Cambio de contraseña (BANK-26)
+## Modelo relacional del sistema bancario
 
-Desde el login, **Olvidé mi contraseña** abre la recuperación mediante cédula y
-pregunta de seguridad, sin exigir la contraseña anterior. El cambio desde el
-perfil conserva su formulario con verificación de la contraseña actual.
+### 1. Relaciones
 
-Sirve la raíz del proyecto con un servidor HTTP (por ejemplo, Live Server) y abre
-`src/pages/login/login.html`. La API debe estar disponible en `http://localhost:3000`.
-Los usuarios de demostración de `db.json` conservan la clave `Demo1234!`, almacenada
-como hash. Usa el documento de alguno de esos usuarios para iniciar sesión.
+| Tabla principal y PK | Tabla dependiente y FK | Cardinalidad | Significado |
+| --- | --- | --- | --- |
+| `users.id` (PK) | `accounts.userId` (FK) | **1:N** | Un usuario puede tener muchas cuentas; cada cuenta pertenece a un usuario. |
+| `accounts.id` (PK) | `transactions.accountId` (FK) | **1:N** | Una cuenta puede registrar muchas transacciones; cada transacción pertenece a una cuenta. |
+| `accounts.id` (PK) | `transactions.relatedAccountId` (FK opcional) | **1:N**; del lado de la transacción, **0..1** cuenta relacionada | Una cuenta puede aparecer como relacionada en varias transacciones; una transacción puede no tener cuenta relacionada. |
 
-Desde **Mi perfil → Cambiar contraseña**:
+### Mapa de relaciones en texto
 
-1. Ingresa la contraseña actual, la nueva y su repetición.
-2. Usa entre 8 y 128 caracteres con mayúscula, minúscula, número y símbolo, sin espacios.
-   La nueva clave debe ser distinta de la actual.
-3. Confirma el cambio en la ventana de confirmación. Cancelar no guarda cambios.
-4. El servidor verifica la clave actual y actualiza únicamente la contraseña asociada,
-   usando el módulo compartido `src/security/password-hash.js` para guardar el hash.
-5. Al aceptar la alerta de éxito se vuelve al dashboard. El siguiente login usa la nueva clave.
+- `users.id` (PK) **1:N** `accounts.userId` (FK).
+- `accounts.id` (PK) **1:N** `transactions.accountId` (FK).
+- `accounts.id` (PK) **1:N** `transactions.relatedAccountId` (FK opcional; cada transacción tiene **0..1** cuenta relacionada).
 
-La vista mantiene el estilo del perfil y se adapta a móviles. La lógica de validación
-y cambio está en `src/services/password.service.js`; las peticiones de credenciales
-están en `src/api/recovery.api.js`. Los errores conservan el formulario y permiten reintentar.
+En los datos actuales no se identifican relaciones **1:1** ni **N:N**. `transferId` agrupa movimientos de una misma transferencia, pero no referencia otra tabla.
 
-Esta aplicación académica usa JSON Server: la recuperación y los cambios de clave
-se verifican en el backend. Las sesiones del resto de la aplicación siguen siendo
-locales al navegador; un despliegue real requiere autenticación y autorización
-del servidor para todas las operaciones bancarias.
+### 2. Campos y tipos de datos por endpoint
 
-Pruebas de lógica y compatibilidad del hash, sin modificar la base de datos:
+Los tipos **JSON** describen los valores presentes en el archivo. Los tipos **SQL** son una propuesta para crear tablas en una base de datos relacional. Las fechas llegan como cadenas en formato ISO 8601.
 
-```bash
-npm test
-```
+### `users`
 
-El comando usa los módulos VM experimentales de Node para cargar los módulos ES
-del navegador sin cambiar la configuración CommonJS del proyecto.
+| Campo | Tipo JSON | Tipo SQL sugerido | Clave u observación |
+| --- | --- | --- | --- |
+| `id` | `string` | `VARCHAR` | PK |
+| `name` | `string` | `VARCHAR` | Nombre |
+| `document` | `string` | `VARCHAR` | Documento de identidad |
+| `birthDate` | `string` | `DATE` | Fecha `YYYY-MM-DD` |
+| `email` | `string` | `VARCHAR` | Correo |
+| `phone` | `string` | `VARCHAR` | Teléfono |
+| `password` | `string` | `VARCHAR` | Hash de contraseña |
+| `status` | `string` | `VARCHAR` | Estado del usuario |
+| `fullName` | `string` | `VARCHAR NULL` | No aparece en todos los usuarios |
+| `city` | `string` | `VARCHAR NULL` | No aparece en todos los usuarios |
+| `address` | `string` | `VARCHAR NULL` | No aparece en todos los usuarios |
+| `securityQuestion` | `string` | `VARCHAR` | Identificador de pregunta |
+| `securityAnswerHash` | `string` | `VARCHAR` | Hash de la respuesta |
 
-## Registro de usuarios (BANK-28)
+### `accounts`
 
-Los botones de apertura de `landingpage.html` y **Registrarme** en el login llevan
-a `src/pages/registro/registro.html`. El registro solicita nombre, documento, fecha
-de nacimiento, correo, teléfono, ciudad, dirección, contraseña con repetición,
-pregunta de seguridad y respuesta.
-Guarda los campos de `db.json`, sincroniza `name` y `fullName`, asigna `status: active`
-y deja que JSON Server genere el identificador. No crea productos bancarios automáticamente.
+| Campo | Tipo JSON | Tipo SQL sugerido | Clave u observación |
+| --- | --- | --- | --- |
+| `id` | `string` | `VARCHAR` | PK; hay identificadores alfanuméricos |
+| `userId` | `number` | `VARCHAR` | FK → `users.id`; convertir al mismo tipo que el ID de usuario |
+| `accountNumber` | `string` | `VARCHAR` | Número de cuenta |
+| `type` | `string` | `VARCHAR` | Tipo de cuenta |
+| `balance` | `number` | `DECIMAL(18,2)` | Saldo |
+| `status` | `string` | `VARCHAR` | Estado de la cuenta |
+| `createdAt` | `string` | `TIMESTAMP` | Fecha y hora ISO 8601 |
 
-Se reutilizan los validadores centrales de edad, correo, teléfono y contraseña.
-El día en que se cumplen 18 años se permite el registro; menores, fechas futuras
-e inválidas se rechazan antes de enviar peticiones. También se comprueba que no
-exista el documento o el correo (sin distinguir mayúsculas) y se aplica el hash
-compartido antes del POST. Tras la alerta de éxito se abre el login.
+### `transactions`
 
-El servidor exige la pregunta y la respuesta, vuelve a verificar la mayoría de edad
-y los duplicados y guarda `securityQuestion` y `securityAnswerHash` en el usuario
-asociado a su cédula (`document`). La respuesta no se guarda en texto plano ni se
-incluye en las respuestas del CRUD, tampoco su hash. El endpoint `/db` está bloqueado.
+| Campo | Tipo JSON | Tipo SQL sugerido | Clave u observación |
+| --- | --- | --- | --- |
+| `id` | `string` | `VARCHAR` | PK |
+| `accountId` | `number` o `string` | `VARCHAR` | FK → `accounts.id` |
+| `type` | `string` | `VARCHAR` | Depósito, retiro o entrada/salida de transferencia |
+| `amount` | `number` | `DECIMAL(18,2)` | Importe |
+| `description` | `string` | `VARCHAR` o `TEXT` | Descripción |
+| `date` | `string` | `TIMESTAMP` | Fecha y hora ISO 8601 |
+| `balanceAfter` | `number` o ausente | `DECIMAL(18,2) NULL` | Saldo posterior; falta en algunos registros |
+| `transferId` | `string`, `null` o ausente | `VARCHAR NULL` | Agrupa movimientos; no es FK en estos datos |
+| `relatedAccountId` | `number`, `string` o `null` | `VARCHAR NULL` | FK opcional → `accounts.id` |
 
-## Recuperación mediante pregunta de seguridad
-
-La página `src/pages/recuperar-contrasena/recuperar-contrasena.html` tiene tres pasos:
-cédula, respuesta a la pregunta guardada y nueva contraseña con repetición.
-
-| Endpoint POST | Datos | Resultado |
-| --- | --- | --- |
-| `/auth/recovery/question` | `document` | Identificador y texto de la pregunta asociada |
-| `/auth/recovery/verify` | `document`, `securityQuestion`, `securityAnswer` | `resetToken` de un solo uso y `expiresIn: 300` |
-| `/auth/recovery/reset` | `resetToken`, `newPassword`, `confirmPassword` | Contraseña actualizada como hash |
-| `/auth/password/change` | `userId`, `currentPassword`, `newPassword`, `confirmPassword` | Cambio desde el perfil con verificación de la clave actual |
-
-Los permisos se mantienen en memoria del servidor durante 5 minutos y se invalidan
-al usarlos, al verificar otra vez o cuando cambia la contraseña. El frontend no los
-guarda en localStorage ni en la URL. Reiniciar la API también los invalida.
-Tras 5 respuestas incorrectas, la cédula queda bloqueada para verificación durante
-15 minutos. La comparación ignora mayúsculas y espacios repetidos, pero conserva
-los acentos. La nueva contraseña no puede ser igual a la anterior.
-
-El CRUD no permite modificar contraseñas o datos de seguridad directamente por
-PATCH/PUT. Para las credenciales se deben utilizar los endpoints anteriores.
-
-Las cédulas, contraseñas iniciales, preguntas completas en español y respuestas
-de prueba están en la sección **Datos de ingreso al banco** al inicio de este README.
-
-La migración `node scripts/seed-security-questions.cjs` agrega estos valores solo
-a las cuentas demo que aún no tienen respuesta; no sobrescribe respuestas existentes.
-
-La página usa el CSS global y las utilidades de Tailwind; regenera la hoja con
-`npm run css:build` cuando cambies las clases.
 
 ## Límite de productos
 
