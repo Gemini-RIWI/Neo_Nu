@@ -6,7 +6,56 @@ Requiere Node.js y npm. Desde la raíz del proyecto:
 npm install
 npm start
 ```
+----------------------------------------------------------------------------------------------
 
+## Instalacion de dependencias 
+
+Se instalaron las siguientes herramientas y librerías para el desarrollo del proyecto **Cash Bank**:
+
+- **Tailwind CSS (v4.3.5):** Framework para la creación de estilos.
+- **@tailwindcss/cli (v4.3.5):** Herramienta de línea de comandos de Tailwind CSS.
+- **SweetAlert2 (v11.26.26):** Librería para crear alertas y ventanas emergentes.
+- **Animate.css (v4.1.1):** Librería de animaciones CSS.
+
+### Archivos de configuración
+
+- `package.json`
+- `package-lock.json`
+- `.gitignore` (excluye la carpeta `node_modules/`).
+
+- ----
+
+## Modulo de Perfil y Datos Personales 
+
+### ¿Para qué sirve?
+Permite que el titular de una cuenta en **Cash Bank** consulte y actualice su información personal y de contacto (nombre completo, correo electrónico, teléfono celular, ciudad y dirección de residencia) manteniendo protegidos los datos de identidad y ofreciendo una navegación consistente desde la interfaz.
+
+### ¿Qué hace?
+* **Carga los datos del usuario activo:** consulta la sesión actual y obtiene el perfil del usuario para rellenar tanto la tarjeta resumen como el formulario editable.
+* **Protege campos no editables:** mantiene tipo de documento y número de documento en modo solo lectura (`readonly`) y conserva sus valores originales al enviar actualizaciones.
+* **Valida información y detecta duplicados (`BANK-27`):** verifica campos obligatorios, formato de correo y teléfono, y comprueba que el correo o teléfono no estén en uso por otro usuario.
+* **Integra confirmaciones y alertas con SweetAlert2:** solicita confirmación antes de guardar o descartar cambios, y notifica éxitos o errores en los campos y en alertas visibles.
+* **Gestiona navegación del perfil y acciones del formulario:** habilita el acceso al perfil desde el avatar en las vistas (incluyendo transferencia entre cuentas propias), permite **Restablecer datos**, **Guardar cambios** y **Volver a inicio**, y mantiene la identidad visual de **Cash Bank**.
+
+---
+
+## Endpoints y rutas utilizadas en el módulo de perfil
+
+* **Sesión actual (`src/auth/session.js`):**
+  * `getCurrentUserId()` — obtiene el identificador del usuario autenticado en la sesión activa.
+* **Usuarios (`src/api/users.api.js`):**
+  * `GET /users/:id` (`getUserById(userId)`) — consulta los datos del perfil del usuario actual.
+  * `GET /users` (`getUsers()` / `listUsers()`, si está disponible) — consulta usuarios registrados para validar duplicados de correo o teléfono en otro titular.
+  * `PUT /users/:id` o `PATCH /users/:id` (`updateUser(userId, payload)`) — guarda los datos actualizados del perfil preservando campos protegidos como el documento.
+* **Rutas de vistas HTML (`src/pages/perfil/`):**
+  * `src/pages/perfil/perfil.html` — vista principal del perfil del titular.
+  * `../dashboard/dashboard.html` — regreso a inicio desde la marca y el botón **Volver a inicio**.
+  * `../cambiar-contrasena/cambiar-contrasena.html` — acceso a cambio de contraseña.
+  * `../perfil/perfil.html` — destino al hacer clic en el avatar desde otras pantallas (como `transferencia-propia.html`).
+
+-----------------------------------------------------------------------------------------------------------------------
+
+- 
 Abre **http://localhost:3000/landingpage.html**. Este comando inicia el frontend y
 la API juntos, incluidos los endpoints de recuperación y validación de credenciales.
 Mantén esa terminal abierta mientras usas el banco. `npm run server` es equivalente.
