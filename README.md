@@ -75,6 +75,7 @@ Requiere Node.js y npm. Desde la raíz del proyecto:
 ```bash
 npm start
 ```
+----------------------------------------------------------------------------------------------
 
 Este comando inicia el frontend y la API juntos, incluidos los endpoints de
 recuperación y validación de credenciales. Mantén esa terminal abierta mientras
