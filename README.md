@@ -166,6 +166,54 @@ Los tipos **JSON** describen los valores presentes en el archivo. Los tipos **SQ
 | `transferId` | `string`, `null` o ausente | `VARCHAR NULL` | Agrupa movimientos; no es FK en estos datos |
 | `relatedAccountId` | `number`, `string` o `null` | `VARCHAR NULL` | FK opcional → `accounts.id` |
 
+```mermaid
+
+classDiagram
+    direction LR
+
+    class users {
+        +varchar id PK
+        varchar name
+        varchar document
+        date birthDate
+        varchar email
+        varchar phone
+        varchar password
+        varchar status
+        varchar fullName
+        varchar city
+        varchar address
+        varchar securityQuestion
+        varchar securityAnswerHash
+    }
+
+    class accounts {
+        +varchar id PK
+        varchar userId FK
+        varchar accountNumber
+        varchar type
+        decimal balance
+        varchar status
+        timestamp createdAt
+    }
+
+    class transactions {
+        +varchar id PK
+        varchar accountId FK
+        varchar type
+        decimal amount
+        varchar description
+        timestamp date
+        decimal balanceAfter
+        varchar transferId
+        varchar relatedAccountId FK
+    }
+
+    users "1" -- "N" accounts : id = userId
+    accounts "1" -- "N" transactions : id = accountId
+    accounts "0..1" -- "N" transactions : id = relatedAccountId
+```
+
 
 ## Límite de productos
 
