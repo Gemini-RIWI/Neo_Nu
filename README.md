@@ -124,47 +124,47 @@ Los tipos **JSON** describen los valores presentes en el archivo. Los tipos **SQ
 
 ### `users`
 
-| Campo | Tipo JSON | Tipo SQL sugerido | Clave u observación |
-| --- | --- | --- | --- |
-| `id` | `string` | `VARCHAR` | PK |
-| `name` | `string` | `VARCHAR` | Nombre |
-| `document` | `string` | `VARCHAR` | Documento de identidad |
-| `birthDate` | `string` | `DATE` | Fecha `YYYY-MM-DD` |
-| `email` | `string` | `VARCHAR` | Correo |
-| `phone` | `string` | `VARCHAR` | Teléfono |
-| `password` | `string` | `VARCHAR` | Hash de contraseña |
-| `status` | `string` | `VARCHAR` | Estado del usuario |
-| `fullName` | `string` | `VARCHAR NULL` | No aparece en todos los usuarios |
-| `city` | `string` | `VARCHAR NULL` | No aparece en todos los usuarios |
-| `address` | `string` | `VARCHAR NULL` | No aparece en todos los usuarios |
-| `securityQuestion` | `string` | `VARCHAR` | Identificador de pregunta |
-| `securityAnswerHash` | `string` | `VARCHAR` | Hash de la respuesta |
+| Campo | Tipo JSON | Clave u observación |
+| --- | --- | --- |
+| `id` | `string` | PK |
+| `name` | `string` | Nombre |
+| `document` | `string` | Documento de identidad |
+| `birthDate` | `string` | Fecha `YYYY-MM-DD` |
+| `email` | `string` | Correo |
+| `phone` | `string` | Teléfono |
+| `password` | `string` | Hash de contraseña |
+| `status` | `string` | Estado del usuario |
+| `fullName` | `string` | No aparece en todos los usuarios |
+| `city` | `string` | No aparece en todos los usuarios |
+| `address` | `string` | No aparece en todos los usuarios |
+| `securityQuestion` | `string` | Identificador de pregunta |
+| `securityAnswerHash` | `string` | Hash de la respuesta |
 
 ### `accounts`
 
-| Campo | Tipo JSON | Tipo SQL sugerido | Clave u observación |
-| --- | --- | --- | --- |
-| `id` | `string` | `VARCHAR` | PK; hay identificadores alfanuméricos |
-| `userId` | `number` | `VARCHAR` | FK → `users.id`; convertir al mismo tipo que el ID de usuario |
-| `accountNumber` | `string` | `VARCHAR` | Número de cuenta |
-| `type` | `string` | `VARCHAR` | Tipo de cuenta |
-| `balance` | `number` | `DECIMAL(18,2)` | Saldo |
-| `status` | `string` | `VARCHAR` | Estado de la cuenta |
-| `createdAt` | `string` | `TIMESTAMP` | Fecha y hora ISO 8601 |
+| Campo | Tipo JSON | Clave u observación |
+| --- | --- | --- |
+| `id` | `string` | PK; hay identificadores alfanuméricos |
+| `userId` | `number` | FK → `users.id` |
+| `accountNumber` | `string` | Número de cuenta |
+| `type` | `string` | Tipo de cuenta |
+| `balance` | `number` | Saldo |
+| `status` | `string` | Estado de la cuenta |
+| `createdAt` | `string` | Fecha y hora ISO 8601 |
 
 ### `transactions`
 
-| Campo | Tipo JSON | Tipo SQL sugerido | Clave u observación |
-| --- | --- | --- | --- |
-| `id` | `string` | `VARCHAR` | PK |
-| `accountId` | `number` o `string` | `VARCHAR` | FK → `accounts.id` |
-| `type` | `string` | `VARCHAR` | Depósito, retiro o entrada/salida de transferencia |
-| `amount` | `number` | `DECIMAL(18,2)` | Importe |
-| `description` | `string` | `VARCHAR` o `TEXT` | Descripción |
-| `date` | `string` | `TIMESTAMP` | Fecha y hora ISO 8601 |
-| `balanceAfter` | `number` o ausente | `DECIMAL(18,2) NULL` | Saldo posterior; falta en algunos registros |
-| `transferId` | `string`, `null` o ausente | `VARCHAR NULL` | Agrupa movimientos; no es FK en estos datos |
-| `relatedAccountId` | `number`, `string` o `null` | `VARCHAR NULL` | FK opcional → `accounts.id` |
+| Campo | Tipo JSON | Clave u observación |
+| --- | --- | --- |
+| `id` | `string` | PK |
+| `accountId` | `number` o `string` | FK → `accounts.id` |
+| `type` | `string` | Depósito, retiro o entrada/salida de transferencia |
+| `amount` | `number` | Importe |
+| `description` | `string` | Descripción |
+| `date` | `string` | Fecha y hora ISO 8601 |
+| `balanceAfter` | `number` o ausente | Saldo posterior; falta en algunos registros |
+| `transferId` | `string`, `null` o ausente | Agrupa movimientos; no es FK en estos datos |
+| `relatedAccountId` | `number`, `string` o `null` | FK opcional → `accounts.id` |
 
 ```mermaid
 
